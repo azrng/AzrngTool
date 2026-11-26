@@ -1,8 +1,0 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
-    <!-- 2026-11-26 审计：原有 623 行样式经 Classes token 级引用核查均为零引用死样式（含 Border.card，
-         此前统计的 144 处引用实为 tool-card-roomy 等连字符复合类名的误报），已整体移除。
-         本文件暂留占位，可连同 App.axaml 中的 StyleInclude 一并删除。 -->
-
-</Styles>
