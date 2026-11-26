@@ -23,7 +23,7 @@
                         Grid.Column="1"
                         Classes="iconButton"
                         ToolTip.Tip="N：32 位无连接符；D：标准连字符格式；B / P：标准格式外层包大括号 / 圆括号；X：结构化十六进制格式。">
-                        <PathIcon
+                        <PathIcon Classes="tool-icon"
                             Data="M12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22ZM12 16V12M12 8H12.01"
                             Height="{StaticResource Layout.Icon.Sm}"
                             Width="{StaticResource Layout.Icon.Sm}" />

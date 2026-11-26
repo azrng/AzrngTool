@@ -24,7 +24,7 @@
                         Grid.Column="1"
                         Classes="iconButton"
                         ToolTip.Tip="参数值或普通文本用“URL 编码”，还原 %xx 用“URL 解码”，路径片段用“路径组件编码”以保留路径分隔符。">
-                        <PathIcon
+                        <PathIcon Classes="tool-icon"
                             Data="M12 16V12M12 8H12.01M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
                             Height="{StaticResource Layout.Icon.Sm}"
                             Width="{StaticResource Layout.Icon.Sm}" />

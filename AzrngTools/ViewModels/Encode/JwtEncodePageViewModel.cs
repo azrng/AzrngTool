@@ -145,60 +145,12 @@ public partial class JwtEncodePageViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task CopyHeader()
-    {
-        try
-        {
-            if (HeaderText.IsNullOrWhiteSpace())
-            {
-                _messageService.SendMessage("当前没有可复制的 Header 内容");
-                return;
-            }
-
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), HeaderText))
-            {
-                _messageService.SendMessage("Header 已复制到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制Header失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制 Header 失败：{ex.Message}");
-        }
-    }
+    private Task CopyHeader() =>
+        CopyToClipboardAsync(_messageService, HeaderText, "Header 已复制到剪贴板", "当前没有可复制的 Header 内容");
 
     [RelayCommand]
-    private async Task CopyPayload()
-    {
-        try
-        {
-            if (PayloadText.IsNullOrWhiteSpace())
-            {
-                _messageService.SendMessage("当前没有可复制的 Payload 内容");
-                return;
-            }
-
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), PayloadText))
-            {
-                _messageService.SendMessage("Payload 已复制到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制Payload失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制 Payload 失败：{ex.Message}");
-        }
-    }
+    private Task CopyPayload() =>
+        CopyToClipboardAsync(_messageService, PayloadText, "Payload 已复制到剪贴板", "当前没有可复制的 Payload 内容");
 
     private static string NormalizeBase64Segment(string text)
     {
@@ -209,12 +161,5 @@ public partial class JwtEncodePageViewModel : ViewModelBase
         }
 
         return text;
-    }
-
-    private TopLevel? GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
     }
 }

@@ -54,7 +54,7 @@
                         IsEnabled="{Binding CanTranslate}"
                         Theme="{DynamicResource SolidButton}">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                            <PathIcon
+                            <PathIcon Classes="tool-icon"
                                 Data="M4 5H20M4 12H20M4 19H20M8 2L5 5L8 8M16 9L19 12L16 15M8 16L5 19L8 22"
                                 Foreground="{DynamicResource Brush.Text.OnAccent}"
                                 Height="{StaticResource Layout.Icon.Sm}"

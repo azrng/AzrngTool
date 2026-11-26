@@ -35,7 +35,20 @@ public static class ClipboardHelper
     {
         if (topLevel?.Clipboard is not null)
         {
-            return await topLevel.Clipboard.TryGetTextAsync() ?? string.Empty;
+            // Windows 下剪贴板被其他进程短暂占用时 TryGetTextAsync 返回 null（失败被报告为无数据）；
+            // 短重试对冲该场景，对齐上游修复（Avalonia #22682），升级到含该修复的版本后可移除
+            for (var attempt = 0; attempt < 3; attempt++)
+            {
+                var text = await topLevel.Clipboard.TryGetTextAsync();
+                if (text is not null)
+                {
+                    return text;
+                }
+
+                await Task.Delay(50);
+            }
+
+            return string.Empty;
         }
 
         return string.Empty;

@@ -304,40 +304,13 @@ public partial class WordCountPageViewModel : ViewModelBase
     [RelayCommand]
     private async Task CopyResult()
     {
-        try
+        if (TotalCharacters == 0)
         {
-            if (TotalCharacters == 0)
-            {
-                _messageService.SendMessage("没有可复制的统计结果");
-                return;
-            }
-
-            var result = GetStatisticsText();
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), result))
-            {
-                _messageService.SendMessage("已复制到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
+            _messageService.SendMessage("没有可复制的统计结果");
+            return;
         }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制统计结果失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制失败：{ex.Message}");
-        }
-    }
 
-    /// <summary>
-    /// 获取 TopLevel
-    /// </summary>
-    private TopLevel GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
+        await CopyToClipboardAsync(_messageService, GetStatisticsText(), "已复制到剪贴板", "没有可复制的统计结果");
     }
 
     /// <summary>

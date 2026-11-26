@@ -77,7 +77,7 @@
         <Setter Property="ContentTemplate">
             <DataTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                    <PathIcon
+                    <PathIcon Classes="tool-icon"
                         Data="{Binding $parent[Button].Tag}"
                         Height="{StaticResource Layout.Icon.Sm}"
                         Width="{StaticResource Layout.Icon.Sm}"

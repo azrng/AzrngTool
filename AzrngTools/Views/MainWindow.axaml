@@ -125,7 +125,7 @@
                             Command="{Binding ToggleSidebarCommand}"
                             HorizontalAlignment="Right"
                             ToolTip.Tip="切换侧栏">
-                            <PathIcon
+                            <PathIcon Classes="tool-icon"
                                 Data="{Binding SidebarToggleIconPath}"
                                 Height="{StaticResource Layout.Icon.Sm}"
                                 Width="{StaticResource Layout.Icon.Sm}" />
@@ -145,7 +145,7 @@
                                 Padding="{StaticResource Thickness.12}"
                                 Theme="{DynamicResource BorderlessButton}"
                                 ToolTip.Tip="首页">
-                                <PathIcon
+                                <PathIcon Classes="tool-icon"
                                     Data="M10 20V14H14V20H19V12H22L12 3L2 12H5V20H10Z"
                                     Foreground="{DynamicResource Brush.Accent.Strong}"
                                     Height="{StaticResource Layout.Icon.Sm}"

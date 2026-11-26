@@ -34,7 +34,7 @@
                             Grid.Column="2"
                             Classes="iconButton"
                             ToolTip.Tip="粘贴完整 JWT（支持 Bearer 前缀）后自动解析；令牌至少包含 Header 与 Payload 两段，本页仅解析结构，不验证签名。">
-                            <PathIcon
+                            <PathIcon Classes="tool-icon"
                                 Data="M12 16V12M12 8H12.01M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
                                 Height="{StaticResource Layout.Icon.Sm}"
                                 Width="{StaticResource Layout.Icon.Sm}" />

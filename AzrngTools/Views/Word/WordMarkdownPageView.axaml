@@ -26,7 +26,7 @@
                                 IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}"
                                 Theme="{DynamicResource SolidButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M5 4H19V20H5V4ZM8 8H16M8 12H16M8 16H13" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M5 4H19V20H5V4ZM8 8H16M8 12H16M8 16H13" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="选择 Word" />
                                 </StackPanel>
                             </Button>
@@ -67,7 +67,7 @@
                                 IsEnabled="{Binding CanOperate}"
                                 Theme="{DynamicResource OutlineButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="选择" />
                                 </StackPanel>
                             </Button>
@@ -85,7 +85,7 @@
                                 IsEnabled="{Binding CanOperate}"
                                 Theme="{DynamicResource SolidButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="开始转换" />
                                 </StackPanel>
                             </Button>
@@ -94,7 +94,7 @@
                                 IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}"
                                 Theme="{DynamicResource OutlineButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="清空当前" />
                                 </StackPanel>
                             </Button>

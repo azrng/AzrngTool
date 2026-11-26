@@ -542,60 +542,12 @@ public partial class ApiRequestPageViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task CopyResponseBodyAsync()
-    {
-        if (string.IsNullOrWhiteSpace(ResponseBodyText))
-        {
-            _messageService.SendMessage("当前没有可复制的响应体内容。");
-            return;
-        }
-
-        try
-        {
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), ResponseBodyText))
-            {
-                _messageService.SendMessage("响应体已复制到剪贴板。");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用。");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制响应体失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制失败：{ex.Message}");
-        }
-    }
+    private Task CopyResponseBodyAsync() =>
+        CopyToClipboardAsync(_messageService, ResponseBodyText, "响应体已复制到剪贴板。", "当前没有可复制的响应体内容。");
 
     [RelayCommand]
-    private async Task CopyResponseHeadersAsync()
-    {
-        if (string.IsNullOrWhiteSpace(ResponseHeadersText))
-        {
-            _messageService.SendMessage("当前没有可复制的响应头内容。");
-            return;
-        }
-
-        try
-        {
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), ResponseHeadersText))
-            {
-                _messageService.SendMessage("响应头已复制到剪贴板。");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用。");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制响应头失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制失败：{ex.Message}");
-        }
-    }
+    private Task CopyResponseHeadersAsync() =>
+        CopyToClipboardAsync(_messageService, ResponseHeadersText, "响应头已复制到剪贴板。", "当前没有可复制的响应头内容。");
 
     private ApiRequestSnapshot BuildRequestSnapshot()
     {
@@ -823,12 +775,5 @@ public partial class ApiRequestPageViewModel : ViewModelBase
         {
             return TimeZoneInfo.FindSystemTimeZoneById("Asia/Shanghai");
         }
-    }
-
-    private static TopLevel? GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
     }
 }

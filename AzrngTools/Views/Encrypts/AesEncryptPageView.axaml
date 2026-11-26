@@ -26,7 +26,7 @@
                         Classes="iconButton"
                         ToolTip.Tip="密钥长度需与算法匹配（16/24/32 字节）；ECB 模式可留空 IV，其它模式需按所选格式输入 IV。"
                         VerticalAlignment="Center">
-                        <PathIcon
+                        <PathIcon Classes="tool-icon"
                             Data="M12 8H12.01M12 12V16M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12Z"
                             Height="{StaticResource Layout.Icon.Sm}"
                             Width="{StaticResource Layout.Icon.Sm}" />

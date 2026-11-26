@@ -82,42 +82,8 @@ public partial class RMBConvertPageViewModel : ViewModelBase
     /// 复制结果
     /// </summary>
     [RelayCommand]
-    private async Task CopyResult()
-    {
-        try
-        {
-            if (UppercaseAmount.IsNullOrWhiteSpace())
-            {
-                _messageService.SendMessage("没有可复制的内容");
-                return;
-            }
-
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), UppercaseAmount))
-            {
-                _messageService.SendMessage("已复制到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制人民币转换结果失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制失败：{ex.Message}");
-        }
-    }
-
-    /// <summary>
-    /// 获取 TopLevel
-    /// </summary>
-    private TopLevel GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
-    }
+    private Task CopyResult() =>
+        CopyToClipboardAsync(_messageService, UppercaseAmount, "已复制到剪贴板", "没有可复制的内容");
 
     /// <summary>
     /// 设置示例金额

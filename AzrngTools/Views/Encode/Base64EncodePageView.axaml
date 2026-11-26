@@ -24,7 +24,7 @@
                     CommandParameter="true"
                     Theme="{DynamicResource SolidButton}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                        <PathIcon Data="M4 7H17M13 3L17 7L13 11" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                        <PathIcon Classes="tool-icon" Data="M4 7H17M13 3L17 7L13 11" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         <TextBlock Text="Base64 编码" />
                     </StackPanel>
                 </Button>
@@ -33,7 +33,7 @@
                     CommandParameter="false"
                     Theme="{DynamicResource SolidButton}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                        <PathIcon Data="M20 17H7M11 13L7 17L11 21" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                        <PathIcon Classes="tool-icon" Data="M20 17H7M11 13L7 17L11 21" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         <TextBlock Text="Base64 解码" />
                     </StackPanel>
                 </Button>
@@ -41,7 +41,7 @@
                     Command="{Binding PasteFromClipboardCommand}"
                     Theme="{DynamicResource OutlineButton}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                        <PathIcon Data="M8 4H16V7H8V4ZM6 7H18V20H6V7Z" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                        <PathIcon Classes="tool-icon" Data="M8 4H16V7H8V4ZM6 7H18V20H6V7Z" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         <TextBlock Text="从剪贴板导入" />
                     </StackPanel>
                 </Button>
@@ -49,7 +49,7 @@
                     Command="{Binding CopyResultCommand}"
                     Theme="{DynamicResource OutlineButton}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                        <PathIcon Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                        <PathIcon Classes="tool-icon" Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         <TextBlock Text="复制结果" />
                     </StackPanel>
                 </Button>
@@ -57,7 +57,7 @@
                     Command="{Binding ClearCommand}"
                     Theme="{DynamicResource OutlineButton}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                        <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                        <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         <TextBlock Text="清空" />
                     </StackPanel>
                 </Button>
@@ -122,7 +122,7 @@
                             Grid.Column="2"
                             Classes="iconButton"
                             ToolTip.Tip="如果输入不是合法 Base64，页面会保留当前结果，并通过通知提示转换失败。">
-                            <PathIcon
+                            <PathIcon Classes="tool-icon"
                                 Data="M12 16V12M12 8H12.01M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
                                 Height="{StaticResource Layout.Icon.Sm}"
                                 Width="{StaticResource Layout.Icon.Sm}" />
@@ -144,7 +144,7 @@
                             IsEnabled="{Binding HasResult}"
                             Theme="{DynamicResource OutlineButton}">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                <PathIcon Data="M5 12H19M15 8L19 12L15 16" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                <PathIcon Classes="tool-icon" Data="M5 12H19M15 8L19 12L15 16" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                 <TextBlock Text="结果回填到输入区" />
                             </StackPanel>
                         </Button>
@@ -153,7 +153,7 @@
                             IsEnabled="{Binding HasResult}"
                             Theme="{DynamicResource OutlineButton}">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                <PathIcon Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                <PathIcon Classes="tool-icon" Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                 <TextBlock Text="复制结果" />
                             </StackPanel>
                         </Button>

@@ -207,8 +207,9 @@
     <!--
         本项目的工具图标路径包含大量未闭合的线段。PathIcon 默认按填充几何渲染，
         会把这些线段连接成异常的碎片；统一改为描边后，线稿和闭合图形都能稳定显示。
+        通过 tool-icon 类名限定，避免覆盖 Ursa/Semi 模板内部按填充渲染的库图标。
     -->
-    <Style Selector="PathIcon">
+    <Style Selector="PathIcon.tool-icon">
         <Setter Property="Template">
             <ControlTemplate>
                 <Viewbox Stretch="Uniform">

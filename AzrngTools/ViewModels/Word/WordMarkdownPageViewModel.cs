@@ -387,11 +387,4 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
 
         return $"{bytes / 1024d / 1024d:F1} MB";
     }
-
-    private static TopLevel? GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
-    }
 }

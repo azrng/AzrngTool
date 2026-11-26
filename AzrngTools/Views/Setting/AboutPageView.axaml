@@ -7,6 +7,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:u="https://irihi.tech/ursa"
     xmlns:vm="using:AzrngTools.ViewModels.Setting"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -43,30 +44,17 @@
                     <StackPanel Spacing="{StaticResource Space.12}">
                         <TextBlock Classes="section-title" Text="项目信息" />
 
-                        <Border Classes="tool-card-soft">
-                            <StackPanel Spacing="{StaticResource Space.8}">
-                                <TextBlock Classes="metric-label" Text="一句话" />
-                                <TextBlock Classes="section-copy" Text="Simple · Sharp · Useful" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Classes="tool-card-soft">
-                            <StackPanel Spacing="{StaticResource Space.8}">
-                                <TextBlock Classes="metric-label" Text="当前版本" />
-                                <TextBlock Classes="metric-value compact" Text="{Binding Version}" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Classes="tool-card-soft">
-                            <StackPanel Spacing="{StaticResource Space.8}">
-                                <TextBlock Classes="metric-label" Text="发布仓库" />
+                        <u:Descriptions>
+                            <u:DescriptionsItem Label="一句话" Content="Simple · Sharp · Useful" />
+                            <u:DescriptionsItem Label="当前版本" Content="{Binding Version}" />
+                            <u:DescriptionsItem Label="发布仓库">
                                 <TextBox
                                     Classes="Standard flat-readonly"
                                     IsReadOnly="True"
                                     Text="{Binding RepositoryUrl}"
                                     TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
+                            </u:DescriptionsItem>
+                        </u:Descriptions>
                     </StackPanel>
                 </Border>
 
@@ -74,33 +62,20 @@
                     <StackPanel Spacing="{StaticResource Space.12}">
                         <TextBlock Classes="section-title" Text="更新中心" />
 
-                        <Border Classes="tool-card-soft">
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Space.12}" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.12}">
-                                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="{StaticResource Space.8}">
-                                    <TextBlock Classes="metric-label" Text="最新版本" />
-                                    <TextBlock Classes="metric-value" Text="{Binding LatestVersion}" />
-                                </StackPanel>
-
-                                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="{StaticResource Space.8}">
-                                    <TextBlock Classes="metric-label" Text="发布时间" />
-                                    <TextBlock Classes="section-copy" Text="{Binding ReleasePublishedAt}" />
-                                </StackPanel>
-
-                                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Spacing="{StaticResource Space.8}">
-                                    <TextBlock Classes="metric-label" Text="更新状态" />
-                                    <TextBlock Classes="section-copy" Text="{Binding UpdateStatus}" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <WrapPanel Classes="tool-actions">
-                            <Button
-                                Classes="actionIcon"
-                                Command="{Binding PrimaryUpdateActionCommand}"
-                                Content="{Binding PrimaryUpdateActionText}"
-                                Tag="M12 3L14.2 8.1L19.8 8.7L15.6 12.4L16.8 18L12 15L7.2 18L8.4 12.4L4.2 8.7L9.8 8.1L12 3Z"
-                                IsEnabled="{Binding CanExecutePrimaryUpdateAction}" />
-                        </WrapPanel>
+                        <u:SettingsCardGroup>
+                            <u:SettingsCard Content="最新版本" Note="{Binding LatestVersion}" />
+                            <u:SettingsCard Content="发布时间" Note="{Binding ReleasePublishedAt}" />
+                            <u:SettingsCard Content="更新状态" Description="{Binding UpdateStatus}">
+                                <u:SettingsCard.RightContent>
+                                    <Button
+                                        Classes="actionIcon"
+                                        Command="{Binding PrimaryUpdateActionCommand}"
+                                        Content="{Binding PrimaryUpdateActionText}"
+                                        Tag="M12 3L14.2 8.1L19.8 8.7L15.6 12.4L16.8 18L12 15L7.2 18L8.4 12.4L4.2 8.7L9.8 8.1L12 3Z"
+                                        IsEnabled="{Binding CanExecutePrimaryUpdateAction}" />
+                                </u:SettingsCard.RightContent>
+                            </u:SettingsCard>
+                        </u:SettingsCardGroup>
                     </StackPanel>
                 </Border>
             </Grid>

@@ -117,32 +117,8 @@ public partial class Base64EncodePageViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task CopyResult()
-    {
-        try
-        {
-            if (HandleText.IsNullOrWhiteSpace())
-            {
-                _messageService.SendMessage("当前没有可复制的处理结果");
-                return;
-            }
-
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), HandleText))
-            {
-                _messageService.SendMessage("处理结果已复制到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制结果失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制结果失败：{ex.Message}");
-        }
-    }
+    private Task CopyResult() =>
+        CopyToClipboardAsync(_messageService, HandleText, "处理结果已复制到剪贴板", "当前没有可复制的处理结果");
 
     [RelayCommand]
     private async Task PasteFromClipboard()
@@ -198,12 +174,5 @@ public partial class Base64EncodePageViewModel : ViewModelBase
         OnPropertyChanged(nameof(ResultCharacterCount));
         OnPropertyChanged(nameof(ResultByteCount));
         OnPropertyChanged(nameof(HasResult));
-    }
-
-    private TopLevel? GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
     }
 }

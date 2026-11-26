@@ -393,32 +393,8 @@ public partial class PasswordGeneratorPageViewModel : ViewModelBase
     /// 复制密码
     /// </summary>
     [RelayCommand]
-    private async Task CopyPassword()
-    {
-        try
-        {
-            if (GeneratedPassword.IsNullOrWhiteSpace())
-            {
-                _messageService.SendMessage("没有可复制的内容");
-                return;
-            }
-
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), GeneratedPassword))
-            {
-                _messageService.SendMessage("已复制到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"复制密码失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制失败：{ex.Message}");
-        }
-    }
+    private Task CopyPassword() =>
+        CopyToClipboardAsync(_messageService, GeneratedPassword, "已复制到剪贴板", "没有可复制的内容");
 
     /// <summary>
     /// 清空
@@ -446,39 +422,16 @@ public partial class PasswordGeneratorPageViewModel : ViewModelBase
     [RelayCommand]
     private async Task CopyAllPasswords()
     {
-        try
+        if (GeneratedPasswords.Count == 0)
         {
-            if (GeneratedPasswords.Count == 0)
-            {
-                _messageService.SendMessage("没有可复制的内容");
-                return;
-            }
-
-            var allPasswords = string.Join("\n", GeneratedPasswords);
-            // SetTextAsync 回报真实写入结果：剪贴板不可用/被占用时不再提示"已复制"
-            if (await ClipboardHelper.SetTextAsync(GetTopLevel(), allPasswords))
-            {
-                _messageService.SendMessage($"已复制 {GeneratedPasswords.Count} 个密码到剪贴板");
-            }
-            else
-            {
-                _messageService.SendMessage("复制失败：剪贴板不可用");
-            }
+            _messageService.SendMessage("没有可复制的内容");
+            return;
         }
-        catch (Exception ex)
-        {
-            AppLog.LogError($"批量复制密码失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
-            _messageService.SendMessage($"复制失败：{ex.Message}");
-        }
-    }
 
-    /// <summary>
-    /// 获取 TopLevel
-    /// </summary>
-    private TopLevel GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
+        await CopyToClipboardAsync(
+            _messageService,
+            string.Join("\n", GeneratedPasswords),
+            $"已复制 {GeneratedPasswords.Count} 个密码到剪贴板",
+            "没有可复制的内容");
     }
 }

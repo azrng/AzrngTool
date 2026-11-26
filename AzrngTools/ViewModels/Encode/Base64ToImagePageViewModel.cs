@@ -242,11 +242,4 @@ public partial class Base64ToImagePageViewModel : ViewModelBase
             _messageService.SendMessage($"保存失败：{ex.Message}");
         }
     }
-
-    private TopLevel GetTopLevel()
-    {
-        return TopLevel.GetTopLevel(App.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null);
-    }
 }

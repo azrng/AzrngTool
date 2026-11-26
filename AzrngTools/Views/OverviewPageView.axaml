@@ -33,14 +33,14 @@
             <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Space.12}">
                 <Border Grid.Column="0" Classes="dashboard-stat">
                     <StackPanel Spacing="{StaticResource Space.6}">
-                        <TextBlock Classes="stat-value" Text="33" />
+                        <TextBlock Classes="stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TotalToolCount}" />
                         <TextBlock Classes="stat-label" Text="可用工具入口" />
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="1" Classes="dashboard-stat">
                     <StackPanel Spacing="{StaticResource Space.6}">
-                        <TextBlock Classes="stat-value" Text="7" />
+                        <TextBlock Classes="stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CategoryCount}" />
                         <TextBlock Classes="stat-label" Text="功能分组" />
                     </StackPanel>
                 </Border>

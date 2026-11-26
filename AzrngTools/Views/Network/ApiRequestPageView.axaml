@@ -100,7 +100,7 @@
                                 IsVisible="{Binding IsRequestInFlight, Converter={x:Static BoolConverters.Not}}"
                                 Theme="{DynamicResource SolidButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M4 12L20 4L14 20L11 13L4 12ZM11 13L20 4" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M4 12L20 4L14 20L11 13L4 12ZM11 13L20 4" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="发送请求" />
                                 </StackPanel>
                             </Button>
@@ -111,7 +111,7 @@
                                 IsVisible="{Binding IsRequestInFlight}"
                                 Theme="{DynamicResource OutlineButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M6 6L18 18M18 6L6 18" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M6 6L18 18M18 6L6 18" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="取消请求" />
                                 </StackPanel>
                             </Button>
@@ -132,7 +132,7 @@
                                     IsEnabled="{Binding IsRequestInFlight, Converter={x:Static BoolConverters.Not}}"
                                     Theme="{DynamicResource OutlineButton}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                        <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                        <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         <TextBlock Text="清空当前" />
                                     </StackPanel>
                                 </Button>
@@ -142,7 +142,7 @@
                                     IsEnabled="{Binding IsRequestInFlight, Converter={x:Static BoolConverters.Not}}"
                                     Theme="{DynamicResource OutlineButton}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                        <PathIcon Data="M4 5H20V19H4V5ZM8 9H16M8 13H13" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                        <PathIcon Classes="tool-icon" Data="M4 5H20V19H4V5ZM8 9H16M8 13H13" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         <TextBlock Text="{Binding HistoryPaneToggleText}" />
                                     </StackPanel>
                                 </Button>
@@ -173,7 +173,7 @@
                                                     Command="{Binding AddQueryParameterCommand}"
                                                     Theme="{DynamicResource OutlineButton}"
                                                     ToolTip.Tip="添加查询参数">
-                                                    <PathIcon Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                    <PathIcon Classes="tool-icon" Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                 </Button>
                                             </Grid>
 
@@ -208,7 +208,7 @@
                                                                     CommandParameter="{Binding}"
                                                                     Theme="{DynamicResource OutlineButton}"
                                                                     ToolTip.Tip="删除参数">
-                                                                    <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                                    <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                                 </Button>
                                                             </Grid>
                                                         </DataTemplate>
@@ -229,7 +229,7 @@
                                             Command="{Binding AddHeaderCommand}"
                                             Theme="{DynamicResource OutlineButton}"
                                             ToolTip.Tip="添加请求头">
-                                            <PathIcon Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                            <PathIcon Classes="tool-icon" Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         </Button>
                                     </Grid>
 
@@ -264,7 +264,7 @@
                                                             CommandParameter="{Binding}"
                                                             Theme="{DynamicResource OutlineButton}"
                                                             ToolTip.Tip="删除请求头">
-                                                            <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                            <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                         </Button>
                                                     </Grid>
                                                 </DataTemplate>
@@ -304,7 +304,7 @@
                                                     Command="{Binding AddFormFieldCommand}"
                                                     Theme="{DynamicResource OutlineButton}"
                                                     ToolTip.Tip="添加表单字段">
-                                                    <PathIcon Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                    <PathIcon Classes="tool-icon" Data="M12 4V20M4 12H20" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                 </Button>
                                             </Grid>
 
@@ -339,7 +339,7 @@
                                                                     CommandParameter="{Binding}"
                                                                     Theme="{DynamicResource OutlineButton}"
                                                                     ToolTip.Tip="删除表单字段">
-                                                                    <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                                    <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                                 </Button>
                                                             </Grid>
                                                         </DataTemplate>
@@ -378,7 +378,7 @@
                                     IsEnabled="{Binding HasResponse}"
                                     Theme="{DynamicResource OutlineButton}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                        <PathIcon Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                        <PathIcon Classes="tool-icon" Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         <TextBlock Text="复制响应体" />
                                     </StackPanel>
                                 </Button>
@@ -387,7 +387,7 @@
                                     IsEnabled="{Binding HasResponse}"
                                     Theme="{DynamicResource OutlineButton}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                        <PathIcon Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                        <PathIcon Classes="tool-icon" Data="M8 8H19V19H8V8ZM5 16H4V5H15V6" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         <TextBlock Text="复制响应头" />
                                     </StackPanel>
                                 </Button>
@@ -412,7 +412,7 @@
                                     Command="{Binding CancelRequestCommand}"
                                     Theme="{DynamicResource OutlineButton}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                        <PathIcon Data="M6 6L18 18M18 6L6 18" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                        <PathIcon Classes="tool-icon" Data="M6 6L18 18M18 6L6 18" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         <TextBlock Text="取消" />
                                     </StackPanel>
                                 </Button>
@@ -447,7 +447,7 @@
                                     HorizontalAlignment="Left"
                                     Theme="{DynamicResource SolidButton}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                        <PathIcon Data="M4 12L20 4L14 20L11 13L4 12ZM11 13L20 4" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                        <PathIcon Classes="tool-icon" Data="M4 12L20 4L14 20L11 13L4 12ZM11 13L20 4" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                         <TextBlock Text="发送请求" />
                                     </StackPanel>
                                 </Button>
@@ -502,7 +502,7 @@
                             Grid.Column="1"
                             Command="{Binding ToggleHistoryPaneCommand}"
                             Theme="{DynamicResource OutlineButton}">
-                            <PathIcon Data="M6 6L18 18M18 6L6 18" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                            <PathIcon Classes="tool-icon" Data="M6 6L18 18M18 6L6 18" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         </Button>
                     </Grid>
 
@@ -519,7 +519,7 @@
                             Command="{Binding ClearHistoryCommand}"
                             Theme="{DynamicResource OutlineButton}"
                             ToolTip.Tip="清空请求历史">
-                            <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                            <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                         </Button>
                     </Grid>
 
@@ -533,7 +533,7 @@
                                 HorizontalAlignment="Left"
                                 Theme="{DynamicResource SolidButton}">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                    <PathIcon Data="M5 12H19M15 8L19 12L15 16" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <PathIcon Classes="tool-icon" Data="M5 12H19M15 8L19 12L15 16" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                     <TextBlock Text="发送当前请求" />
                                 </StackPanel>
                             </Button>
@@ -587,7 +587,7 @@
                                                     Theme="{DynamicResource OutlineButton}"
                                                     ToolTip.Tip="载入请求">
                                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
-                                                        <PathIcon Data="M5 12H19M15 8L19 12L15 16" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                        <PathIcon Classes="tool-icon" Data="M5 12H19M15 8L19 12L15 16" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                         <TextBlock Text="载入" />
                                                     </StackPanel>
                                                 </Button>
@@ -596,7 +596,7 @@
                                                     CommandParameter="{Binding}"
                                                     Theme="{DynamicResource OutlineButton}"
                                                     ToolTip.Tip="删除请求历史">
-                                                    <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                                    <PathIcon Classes="tool-icon" Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
                                                 </Button>
                                             </WrapPanel>
                                         </Grid>

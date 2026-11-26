@@ -1,7 +1,6 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using AzrngTools.Models;
-using AzrngTools.Services;
 using AzrngTools.Utils.Events;
 using AzrngTools.ViewModels;
 using CommunityToolkit.Mvvm.Messaging;
@@ -42,22 +41,22 @@ namespace AzrngTools.Views
                 mainViewModel.RestoreLastSession();
             }
 
-            // UrsaWindow 为无边框窗口，客户区从窗口物理顶端开始；Semi 主题把 Toast 定位在
-            // 客户区顶部居中且 Margin=0，直接弹出会被窗口顶边和圆角裁掉，整体下移到标题栏
-            // （52px，见 Styles/WindowDecorations.axaml 的 DefaultTitleBarHeight）以下显示
-            var manager = new WindowToastManager(this)
+            // 通知管理器随窗口打开创建（原实现挂在首页首次挂载时）：会话恢复直接落在工具页的场景，
+            // 首次复制等反馈不再因 App.NotificationPage 未就绪而静默丢失
+            // 全限定避免与 Ursa.Controls.WindowNotificationManager 歧义；属性类型以 App.axaml.cs 声明为准
+            App.NotificationPage = new Avalonia.Controls.Notifications.WindowNotificationManager(this)
             {
                 MaxItems = 3,
-                Margin = new Avalonia.Thickness(0, 60, 0, 8),
+                Position = NotificationPosition.TopRight,
+                // 右上角通知下移避开无边框窗口的 52px 标题栏与圆角（原因同原首页实现）
+                Margin = new Avalonia.Thickness(0, 60, 8, 0),
             };
-            ToastService.SetManager(manager);
         }
 
         private void OnWindowClosed(object? sender, System.EventArgs e)
         {
             Opened -= OnWindowOpened;
             Closed -= OnWindowClosed;
-            ToastService.ClearManager();
         }
 
         private ListBox? _lastNavListBox;
