@@ -9,6 +9,7 @@ using AzrngTools.ViewModels;
 using AzrngTools.ViewModels.Encode;
 using AzrngTools.ViewModels.Encrypts;
 using AzrngTools.ViewModels.Format;
+using AzrngTools.ViewModels.Image;
 using AzrngTools.ViewModels.Network;
 using AzrngTools.ViewModels.Other;
 using AzrngTools.ViewModels.Pdf;
@@ -19,6 +20,7 @@ using AzrngTools.Views;
 using AzrngTools.Views.Encode;
 using AzrngTools.Views.Encrypts;
 using AzrngTools.Views.Format;
+using AzrngTools.Views.Image;
 using AzrngTools.Views.Network;
 using AzrngTools.Views.Other;
 using AzrngTools.Views.Pdf;
@@ -48,6 +50,7 @@ public partial class App : Application
         ViewLocator.Register<ApiRequestPageViewModel, ApiRequestPageView>();
         ViewLocator.Register<PdfManagementPageViewModel, PdfManagementPageView>();
         ViewLocator.Register<WordMarkdownPageViewModel, WordMarkdownPageView>();
+        ViewLocator.Register<ImageCompressPageViewModel, ImageCompressPageView>();
 
         ViewLocator.Register<HashPageViewModel, HashPageView>();
         ViewLocator.Register<AesEncryptPageViewModel, AesEncryptPageView>();

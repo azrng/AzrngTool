@@ -11,6 +11,7 @@
 | pdf | PDF 管理 | [pdf/management.md](pdf/management.md) | in-review | `REQ-PDF-001` |
 | pdf | PDF 导出 Markdown | [pdf/to-markdown.md](pdf/to-markdown.md) | in-review | `REQ-PDF-002` |
 | word | Word 转 Markdown | [word/to-markdown.md](word/to-markdown.md) | in-review | `REQ-WORD-001` |
+| image | 图片无损压缩 | [image/compress.md](image/compress.md) | approved | `REQ-IMAGE-001` |
 | generation | 生成与加密工具组 | [generation/tools.md](generation/tools.md) | in-review | `REQ-GENERATION-001` |
 | encode | 编码 / 解码工具组 | [encode/tools.md](encode/tools.md) | in-review | `REQ-ENCODE-001` |
 | format | 格式化工具组 | [format/tools.md](format/tools.md) | in-review | `REQ-FORMAT-001` |

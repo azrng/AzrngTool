@@ -10,6 +10,7 @@ using AzrngTools.Utils;
 using AzrngTools.ViewModels.Encode;
 using AzrngTools.ViewModels.Encrypts;
 using AzrngTools.ViewModels.Format;
+using AzrngTools.ViewModels.Image;
 using AzrngTools.ViewModels.Network;
 using AzrngTools.ViewModels.Other;
 using AzrngTools.ViewModels.Pdf;
@@ -163,6 +164,14 @@ public partial class MainWindowViewModel : ViewModelBase
                 [
                     new MenuBar("PDF管理", typeof(PdfManagementPageViewModel)),
                     new MenuBar("Word转Markdown", typeof(WordMarkdownPageViewModel))
+                ]
+            },
+            new MenuBar
+            {
+                Title = "图片工具",
+                Child =
+                [
+                    new MenuBar("图片无损压缩", typeof(ImageCompressPageViewModel))
                 ]
             },
             new MenuBar
