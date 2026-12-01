@@ -177,6 +177,7 @@ public partial class App : Application
         services.AddTransient<ApiRequestPageViewModel>();
         services.AddTransient<PdfManagementPageViewModel>();
         services.AddTransient<WordMarkdownPageViewModel>();
+        services.AddTransient<ImageCompressPageViewModel>();
 
         services.AddTransient<HashPageViewModel>();
         services.AddTransient<AesEncryptPageViewModel>();

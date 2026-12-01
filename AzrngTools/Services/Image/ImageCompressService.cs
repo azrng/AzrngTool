@@ -2,12 +2,14 @@ using System.IO;
 using Azrng.Core.Results;
 using AzrngTools.Models.Image;
 using AzrngTools.Utils;
-using SkiaSharp;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Png;
+using SharpImage = SixLabors.ImageSharp.Image;
 
 namespace AzrngTools.Services.Image;
 
 /// <summary>
-/// 图片无损压缩内核封装：逐张校验分派、Skia 无损重编码、收益比较、输出目录与避让命名、结果聚合与错误包装。
+/// 图片无损压缩内核封装：逐张校验分派、ImageSharp 无损重编码、收益比较、输出目录与避让命名、结果聚合与错误包装。
 /// </summary>
 public sealed class ImageCompressService : IImageCompressService, ITransientDependency
 {
@@ -87,22 +89,30 @@ public sealed class ImageCompressService : IImageCompressService, ITransientDepe
 
             var originalBytes = File.ReadAllBytes(filePath);
 
-            using var sourceData = SKData.CreateCopy(originalBytes);
-            using var decoded = SKBitmap.Decode(sourceData);
-            if (decoded is null)
+            // ImageSharp 无损重编码:BestCompression(9 级 deflate)+ 逐行自适应滤镜,
+            // 重编码天然丢弃原 ancillary 块与 Exif/Icc 等元数据(像素不变,属无损范畴);保留原始位深避免真 16bit 图有损。
+            long compressedLength;
+            byte[] encodedBytes;
+            try
+            {
+                using var image = SharpImage.Load(filePath);
+                image.Metadata.ExifProfile = null;
+                image.Metadata.IccProfile = null;
+                var encoder = new PngEncoder
+                {
+                    CompressionLevel = PngCompressionLevel.BestCompression,
+                    FilterMethod = PngFilterMethod.Adaptive,
+                };
+                using var encodedStream = new MemoryStream();
+                image.Save(encodedStream, encoder);
+                encodedBytes = encodedStream.ToArray();
+                compressedLength = encodedBytes.LongLength;
+            }
+            catch (UnknownImageFormatException)
             {
                 return Entry(filePath, fileName, string.Empty, ImageCompressStatus.Failed, originalBytes.LongLength,
                     originalBytes.LongLength, "无法解码图片，文件可能损坏或格式不受支持");
             }
-
-            using var encoded = decoded.Encode(SKEncodedImageFormat.Png, 100);
-            if (encoded is null)
-            {
-                return Entry(filePath, fileName, string.Empty, ImageCompressStatus.Failed, originalBytes.LongLength,
-                    originalBytes.LongLength, "PNG 重编码失败");
-            }
-
-            var compressedLength = (long)encoded.Size;
 
             // 无收益守卫：未减小（含变大）则不写出，绝不让文件越压越大。
             if (compressedLength >= originalBytes.LongLength)
@@ -118,7 +128,7 @@ public sealed class ImageCompressService : IImageCompressService, ITransientDepe
 
             using (var stream = File.Create(outputFilePath))
             {
-                encoded.SaveTo(stream);
+                stream.Write(encodedBytes, 0, encodedBytes.Length);
             }
 
             return Entry(filePath, fileName, outputFilePath, ImageCompressStatus.Compressed, originalBytes.LongLength,

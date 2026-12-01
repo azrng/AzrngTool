@@ -89,6 +89,8 @@
         <!-- PdfSharp 6.5.0 起许可证为 AGPL-3.0-only，需在启动时调用 PdfSharpLicense.SetAgplLicense()
              （见 Program.Main）；AGPL 义务已经用户确认接受（2026-11-26），对外分发须遵守开源义务 -->
 <PackageReference Include="PdfSharp" Version="6.5.0" />
+<!-- PNG 无损重编码:ImageSharp 提供比 Skia 更高的 deflate 档与逐行滤镜选择;3.x 为 Six Labors Split License(开源项目免费,本仓库开源适用) -->
+<PackageReference Include="SixLabors.ImageSharp" Version="3.1.10" />
         <!-- Word 转 Markdown 转换内核（DES-WORD-001）：DocSharp 按 styles.xml 的 w:name 解析标题样式，
              中文版 Word 的本地化数字 styleId 也能正确映射 # 层级；体积约 +0.9MB，无外部进程与授权 -->
         <PackageReference Include="DocSharp.Docx" Version="0.21.0" />
