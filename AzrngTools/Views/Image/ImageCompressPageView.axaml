@@ -17,10 +17,7 @@
                 <Border Grid.Row="0" Classes="tool-card-roomy">
                     <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.10}">
                         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Space.10}">
-                            <StackPanel Spacing="{StaticResource Space.4}">
-                                <TextBlock Classes="section-title" Text="图片清单" />
-                                <TextBlock Classes="section-copy" Text="多选 PNG 图片，无损压缩结果写到各源目录下的 compressed 子目录。" />
-                            </StackPanel>
+                            <TextBlock Classes="section-title" Text="图片清单" />
                             <Button
                                 Grid.Column="1"
                                 Command="{Binding AddImagesCommand}"
