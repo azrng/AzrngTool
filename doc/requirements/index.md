@@ -22,6 +22,7 @@ AzrngTools 是面向开发与效率场景的 Windows 桌面工具箱（.NET 10 +
 | pdf | PDF 管理（页码分割、导出 Word） | [pdf/management.md](pdf/management.md) | in-review |
 | pdf | PDF 导出 Markdown（标题三级判定、GFM 表格、图片导出、图片型拒绝） | [pdf/to-markdown.md](pdf/to-markdown.md) | in-review |
 | word | Word 转 Markdown（docx → md，图片导出） | [word/to-markdown.md](word/to-markdown.md) | in-review |
+| image | 图片无损压缩（PNG 无损重编码，输出源目录 compressed 子目录；JPEG 跳过） | [image/compress.md](image/compress.md) | approved |
 | generation | 生成与加密工具组（GUID、HASH、HMAC、AES、DES、SM4、RSA、Json Schema、JSON 转 C#、密码生成） | [generation/tools.md](generation/tools.md) | in-review |
 | encode | 编码 / 解码工具组（Base64、URL、Unicode、Hex、繁简、JWT、Gzip、组合工作台） | [encode/tools.md](encode/tools.md) | in-review |
 | format | 格式化工具组（文本压缩、JSON、SQL、XML 转 HTML、JSON/YAML/XML/ENV 互转、正则、字数、人民币大写、MIME） | [format/tools.md](format/tools.md) | in-review |

@@ -86,11 +86,14 @@ jobs:
             Remove-Item "${{ env.PUBLISH_DIR }}" -Recurse -Force
           }
 
+          # PublishTrimmed 启用 IL 裁剪,砍掉自包含自带但未使用的 .NET 基类库:
+          # exe 由约 140MB 降至约 76MB;运行期反射目标由 AzrngTools/Roots.xml 整程序集保留兜底
           dotnet publish "${{ env.PROJECT_PATH }}" `
             -c Release `
             -r win-x64 `
             --self-contained true `
             -o "${{ env.PUBLISH_DIR }}" `
+            -p:PublishTrimmed=true `
             -p:InformationalVersion=$informationalVersion `
             -p:Version=$version
 

@@ -1,0 +1,151 @@
+<UserControl
+    d:DesignHeight="860"
+    d:DesignWidth="1240"
+    mc:Ignorable="d"
+    x:Class="AzrngTools.Views.Image.ImageCompressPageView"
+    x:DataType="vm:ImageCompressPageViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:AzrngTools.Models.Image"
+    xmlns:vm="using:AzrngTools.ViewModels.Image"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 工具页统一布局：无页面标题卡，工作区直接撑满视口 -->
+    <Grid Margin="{StaticResource Thickness.15}" RowDefinitions="*" MinHeight="0">
+        <Grid Grid.Row="0" ColumnDefinitions="0.9*,1.1*" ColumnSpacing="{StaticResource Space.12}" MinHeight="0">
+            <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="{StaticResource Space.12}" MinHeight="0">
+                <Border Grid.Row="0" Classes="tool-card-roomy">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.10}">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Space.10}">
+                            <TextBlock Classes="section-title" Text="图片清单" />
+                            <Button
+                                Grid.Column="1"
+                                Command="{Binding AddImagesCommand}"
+                                Theme="{DynamicResource SolidButton}">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
+                                    <PathIcon Data="M12 5V19M5 12H19" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <TextBlock Text="添加图片" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="2"
+                                Command="{Binding RemoveSelectedCommand}"
+                                Theme="{DynamicResource OutlineButton}">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
+                                    <PathIcon Data="M5 12H19" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <TextBlock Text="移除选中" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="3"
+                                Command="{Binding ClearCommand}"
+                                IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}"
+                                Theme="{DynamicResource OutlineButton}">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
+                                    <PathIcon Data="M5 7H19M9 7V5H15V7M8 10V17M12 10V17M16 10V17M7 7L8 20H16L17 7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                    <TextBlock Text="清空" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Panel Grid.Row="1">
+                            <ListBox
+                                ItemsSource="{Binding SelectedFiles}"
+                                SelectedItem="{Binding SelectedFile}"
+                                MinHeight="220">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ImageFileRow">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.10}">
+                                            <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Classes="section-copy" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock
+                                Classes="section-copy"
+                                IsVisible="{Binding HasFiles, Converter={x:Static BoolConverters.Not}}"
+                                Text="请选择要压缩的图片（PNG）"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Panel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Classes="tool-card-roomy">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.10}">
+                        <StackPanel Spacing="{StaticResource Space.4}">
+                            <TextBlock Classes="section-title" Text="压缩执行" />
+                            <TextBlock Classes="section-copy" Text="PNG 无损重编码；JPEG 等无法无损压缩的格式自动跳过。" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Button
+                            Grid.Row="1"
+                            Command="{Binding CompressCommand}"
+                            HorizontalAlignment="Left"
+                            Theme="{DynamicResource SolidButton}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.6}">
+                                <PathIcon Data="M7 7L17 17M17 7V17M17 17H7M17 17H7" Height="{StaticResource Layout.Icon.Sm}" Width="{StaticResource Layout.Icon.Sm}" />
+                                <TextBlock Text="开始压缩" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="{StaticResource Space.12}" MinHeight="0">
+                <Border Grid.Row="0" Classes="tool-card-roomy">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.10}">
+                        <StackPanel Spacing="{StaticResource Space.4}">
+                            <TextBlock Classes="section-title" Text="处理状态" />
+                            <TextBlock Classes="section-copy" Text="{Binding StatusText}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Grid.Row="1" Classes="tool-card-soft" IsVisible="{Binding IsBusy}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Space.10}">
+                                <ProgressBar Width="32" Height="18" IsIndeterminate="True" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="section-copy" Text="{Binding BusyText}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Classes="tool-card-roomy" MinHeight="0">
+                    <Grid MinHeight="0" RowDefinitions="Auto,*" RowSpacing="{StaticResource Space.10}">
+                        <TextBlock
+                            Grid.Row="0"
+                            Classes="section-title"
+                            Text="压缩结果"
+                            VerticalAlignment="Center" />
+
+                        <Panel Grid.Row="1" MinHeight="0">
+                            <ListBox
+                                ItemsSource="{Binding Results}"
+                                MinHeight="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ImageCompressRow">
+                                        <StackPanel Spacing="{StaticResource Space.2}" Margin="{StaticResource Thickness.4}">
+                                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}">
+                                                <Border Classes="badge-pill compact">
+                                                    <TextBlock Classes="badge-text" Text="{Binding StatusText}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Classes="section-copy" Text="{Binding DetailText}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock
+                                Classes="section-copy"
+                                IsVisible="{Binding HasResults, Converter={x:Static BoolConverters.Not}}"
+                                Text="压缩完成后此处显示逐张结果"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Panel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

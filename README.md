@@ -32,10 +32,11 @@ dotnet run --project AzrngTools\AzrngTools.csproj
 
 本地发布（输出单文件 `AzrngTools.exe`）：
 - `Publish.bat`：自包含发布到 `dist`，目标机器无需安装 .NET
+- `Publish-Trimmed.bat`：自包含 + IL 裁剪发布到 `dist-trim`，体积最小（exe 约 140MB 降至约 76MB），目标机器无需安装 .NET
 - `Publish-FrameworkDependent.bat`：依赖框架发布到 `dist-fdd`，体积更小，需目标机器安装 .NET 10 桌面运行时
 
 ## 版本与发布
-- CI：推送 `main` 触发 GitHub Actions `release-win-x64`，自包含发布并打包 `AzrngTools-win-x64-portable.zip`，创建 GitHub Release（tag `v<版本号>`）。
+- CI：推送 `main` 触发 GitHub Actions `release-win-x64`，自包含 + IL 裁剪发布并打包 `AzrngTools-win-x64-portable.zip`，创建 GitHub Release（tag `v<版本号>`）。
 - 版本号 = 基准 + 运行序号：根目录 `VERSION` 为 `auto` 时基准取 UTC 日期，形如 `2026.9.12.1`；填 `1.2` 时形如 `1.2.<run_number>`；随推送严格递增。
 - Native AOT 已暂缓，恢复步骤见 `doc/design/publish-aot.md`。
 

@@ -1,6 +1,27 @@
 ﻿<linker>
-    <!-- 可以删除，如果编译绑定和没有反射使用 -->
+    <!-- 裁剪保留清单:运行期反射入口所在程序集整体保留,否则 PublishTrimmed 会削掉反射目标导致运行时崩溃 -->
+    <!-- 应用自身:标记接口 DI 扫描(Apply: Assembly.GetTypes)与全部 ViewModel/View/Model -->
     <assembly fullname="AzrngTools" preserve="All"/>
     <assembly fullname="System.Net.Http" preserve="All"/>
+    <!-- Avalonia UI 栈:XAML/样式/模板大量运行期反射 -->
     <assembly fullname="Semi.Avalonia" preserve="All"/>
+    <assembly fullname="Ursa" preserve="All"/>
+    <assembly fullname="Ursa.Themes.Semi" preserve="All"/>
+    <assembly fullname="Markdown.Avalonia" preserve="All"/>
+    <assembly fullname="Markdown.Avalonia.Html" preserve="All"/>
+    <assembly fullname="Markdown.Avalonia.SyntaxHigh" preserve="All"/>
+    <!-- JSON Schema / JSON 处理:NJsonSchema 与 Newtonsoft.Json 依赖类型反射 -->
+    <assembly fullname="NJsonSchema" preserve="All"/>
+    <assembly fullname="Namotion.Reflection" preserve="All"/>
+    <assembly fullname="Newtonsoft.Json" preserve="All"/>
+    <!-- Office 读写:NPOI 与 PdfSharp 依赖类型反射 -->
+    <assembly fullname="NPOI.Core" preserve="All"/>
+    <assembly fullname="NPOI.OOXML" preserve="All"/>
+    <assembly fullname="NPOI.OpenXmlFormats" preserve="All"/>
+    <assembly fullname="NPOI.OpenXml4Net" preserve="All"/>
+    <assembly fullname="PdfSharp" preserve="All"/>
+    <assembly fullname="PdfSharp.License" preserve="All"/>
+    <!-- 其他反射型依赖 -->
+    <assembly fullname="Microsoft.IO.RecyclableMemoryStream" preserve="All"/>
+    <assembly fullname="GTranslate" preserve="All"/>
 </linker>

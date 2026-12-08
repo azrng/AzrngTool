@@ -25,6 +25,7 @@ doc/
 | pdf | PDF 管理（分割 / 转 Word） | [management](requirements/pdf/management.md) | [management](design/pdf/management.md) | 以代码为准 | in-review |
 | pdf | PDF 导出 Markdown（三级标题 / 表格 / 图片导出） | [to-markdown](requirements/pdf/to-markdown.md) | [to-markdown](design/pdf/to-markdown.md) | 以代码为准 | in-review |
 | word | Word 转 Markdown（docx → md，图片导出） | [to-markdown](requirements/word/to-markdown.md) | [to-markdown](design/word/to-markdown.md) | 以代码为准 | in-review |
+| image | 图片无损压缩（PNG 无损重编码，输出源目录 compressed 子目录） | [compress](requirements/image/compress.md) | [compress](design/image/compress.md) | 以代码为准 | approved |
 | generation | 生成与加密工具组（10 页） | [tools](requirements/generation/tools.md) | [tools](design/generation/tools.md) | 以代码为准 | in-review |
 | encode | 编码 / 解码工具组（9 页） | [tools](requirements/encode/tools.md) | [tools](design/encode/tools.md) | 以代码为准 | in-review |
 | format | 格式化工具组（9 页） | [tools](requirements/format/tools.md) | [tools](design/format/tools.md) | 以代码为准 | in-review |
