@@ -1,10 +1,10 @@
 # Avalonia 桌面端设计系统唯一事实来源
 # 面向人和 AI 共同使用：可读、可解析、非可执行、易于比对
-# 技术栈：.NET 10 + Avalonia 11 + Ursa.Avalonia + CommunityToolkit.Mvvm
+# 技术栈：.NET 10 + Avalonia 12 + Semi.Avalonia（主题）+ Ursa.Avalonia（窗口壳）+ CommunityToolkit.Mvvm
 
 meta:
   name: "Avalonia 桌面端设计系统"
-  version: "3.0.0"
+  version: "3.2.0"
   status: "启用中"
   platform: "Desktop"
   owners:
@@ -12,8 +12,8 @@ meta:
     - "desktop"
   tech_stack:
     runtime: ".NET 10"
-    ui_framework: "Avalonia 11+"
-    component_library: "Ursa.Avalonia"
+    ui_framework: "Avalonia 12"
+    component_library: "Semi.Avalonia（主题）+ Ursa.Avalonia（窗口壳与部分控件）"
     mvvm: "CommunityToolkit.Mvvm"
     data_access: "Dapper + SQLite / PostgreSQL（按项目选择）"
     messaging: "IMessenger"
@@ -48,7 +48,7 @@ product:
 
 design_principles:
   - "Fluent Design 为主，保持简洁、克制、可依赖"
-  - "统一使用浅色主题作为默认主题，深色主题仅在项目明确要求时扩展"
+  - "默认浅色主题；深色主题已完整实现（ThemeDictionaries 分主题维护），经标题栏主题开关切换"
   - "主流程优先，次级信息弱化，危险操作显著区分"
   - "所有用户可见状态必须可解释：成功、失败、为空、加载中"
 
@@ -65,6 +65,11 @@ tokens:
       700: "#264FB0"
       800: "#1A387F"
       900: "#122554"
+    accent:
+      # 当前实现采用的品牌语义色（Styles/DesignTokens.axaml，ThemeDictionaries 分主题：浅色 / 暗色）
+      strong: "#1D4ED8 / #7FB3FF"
+      soft: "#DCEBFF / #183B72"
+      border: "#B7D2FF / #2C5B9B"
     neutral:
       0: "#FFFFFF"
       50: "#F8FAFC"
@@ -136,17 +141,20 @@ tokens:
 
   typography:
     font_family:
-      default: "Segoe UI, Microsoft YaHei UI, sans-serif"
+      # 现状登记：Global.axaml 的 Window 样式统一应用内嵌 Inter（Avalonia.Fonts.Inter），
+      # 拉丁字母与数字由 Inter 渲染，中文回退系统字体（微软雅黑）
+      default: "Inter（内嵌，中文回退 Microsoft YaHei UI）"
       monospace: "Cascadia Mono, Consolas, monospace"
     font_size:
-      caption: 12
-      body_small: 13
-      body: 14
-      body_large: 16
+      # 现状登记（DesignTokens.axaml FontSize.* 与 Global.axaml 类样式实际取值）
+      caption: 11
+      body_small: 12
+      body: 13
+      body_large: 14
       title_small: 18
       title: 20
-      title_large: 24
-      hero: 30
+      title_large: 22
+      hero: 28
     font_weight:
       regular: 400
       medium: 500
@@ -159,31 +167,28 @@ tokens:
 
   spacing:
     base_unit: 4
-    scale:
-      xs: 4
-      sm: 8
-      md: 12
-      lg: 16
-      xl: 20
-      "2xl": 24
-      "3xl": 32
-      "4xl": 40
-      "5xl": 48
+    # 现状登记（DesignTokens.axaml Space.*）：含 2/5/6/10/14/15/18/28/30 等网格外取值，
+    # 归一化到 4 网格属视觉决策，另行提案
+    scale: "2/4/5/6/8/10/12/14/15/16/18/20/24/28/30"
 
   radius:
-    xs: 2
-    sm: 4
+    # 现状登记（DesignTokens.axaml Radius.*）
+    xs: 3
+    sm: 5
     md: 6
     lg: 8
-    xl: 12
-    "2xl": 16
+    xl: 10
+    "2xl": 15
+    display: 18
+    hero: 20
     pill: 999
 
   shadow:
     none: "none"
-    sm: "0 1 3 0 #14000000"
-    md: "0 4 12 0 #18000000"
-    lg: "0 10 24 0 #22000000"
+    # 现状登记（DesignTokens.axaml Shadow.*，浅色 / 暗色主题各自定义）
+    sm: "0 1 3 0 #140C1424（浅）/ 0 1 4 0 #52000000（暗）"
+    md: "0 4 16 0 #220C1424（浅）/ 0 6 18 0 #66000000（暗）"
+    lg: "0 10 28 0 #280C1424（浅）/ 0 14 36 0 #7A000000（暗）"
 
   motion:
     duration:
@@ -203,13 +208,13 @@ tokens:
 
 resources:
   structure:
-    colors: "Styles/Colors.axaml"
-    fonts: "Styles/Fonts.axaml"
-    spacing: "Styles/Spacing.axaml"
-    shadows: "Styles/Shadows.axaml"
-    controls: "Styles/Controls/*.axaml"
+    tokens: "Styles/DesignTokens.axaml（入口：合并以下实现资源，并定义主题语义色/阴影/布局量）"
+    colors: "Assets/Styles/Colors.axaml"
+    fonts: "Assets/Styles/Fonts.axaml"
+    spacing: "Assets/Styles/Spacing.axaml"
+    controls: "Assets/Styles/Controls/*.axaml"
     global: "Styles/Global.axaml"
-    fluent: "Styles/Fluent.axaml"
+    decorations: "Styles/WindowDecorations.axaml（窗口装饰与标题栏高度）"
   naming:
     brush_prefix: "Brush."
     font_prefix: "Font."
@@ -229,13 +234,18 @@ layout:
     top_bar_height: 52
     side_nav_width_expanded: 248
     side_nav_width_collapsed: 72
-    content_padding: 24
+    content_padding: "12（壳层内容区 Thickness.12）；页面卡片内边距 15（Thickness.15）"
     title_bar:
       status: "已定制（2026-10-18 原型确认，原型见 doc/design/prototype/app/shell-proto/）"
       strip_gradient: "纵向渐变：明 #DCEBFF → #F7F8FA；暗 #1F2B45 → #1C1C1F（键 TitleBar.StripGradient，ThemeDictionaries 分主题定义）"
       accent_bar: "3×36 圆角 2，Brush.Accent.Strong，垂直居中，左边距 12"
       title_inset: "标题文字左距 56（竖条 12 + 间距）"
       motto_pill: "标语胶囊：底 Brush.Accent.Soft、描边 Brush.Accent.Border、圆角 999、Padding 12,3；文字 12px SemiBold Brush.Accent.Strong"
+    hero:
+      status: "已改版（2026-11-26）：藏蓝渐变反白面板 + 行内统计；原浅蓝 Hero 底、三张统计白卡、眉题与技术栈徽章撤除"
+      gradient: "对角渐变（0%,0% → 100%,100%）：Color.Hero.GradientStart #122554 → Color.Hero.GradientEnd #1A387F，明暗主题共用"
+      text: "标题与统计数值 Brush.Hero.TextPrimary 反白；辅助文案与统计标签 Brush.Hero.TextSecondary #CCFFFFFF"
+      stats: "行内三组统计（可用工具 / 功能分组 / 100% 本地运行），数值 22px Consolas 加粗，组分隔用 Brush.Hero.TileBorder 细线"
   page:
     section_gap: 24
     card_gap: 16

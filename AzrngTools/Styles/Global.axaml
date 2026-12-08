@@ -110,13 +110,44 @@
         <Setter Property="Padding" Value="{StaticResource Thickness.15}" />
     </Style>
 
+    <!-- 首页 Hero：藏蓝对角渐变反白面板（规范见 design-system.yaml layout.shell.hero） -->
     <Style Selector="Border.dashboard-hero">
-        <Setter Property="Background" Value="{DynamicResource Brush.Panel.HeroBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="{DynamicResource Color.Hero.GradientStart}" Offset="0" />
+                <GradientStop Color="{DynamicResource Color.Hero.GradientEnd}" Offset="1" />
+            </LinearGradientBrush>
+        </Setter>
         <Setter Property="CornerRadius" Value="{StaticResource Radius.Hero}" />
-        <Setter Property="Padding" Value="{StaticResource Thickness.15}" />
+        <Setter Property="Padding" Value="{StaticResource Thickness.20}" />
         <Setter Property="MinHeight" Value="{StaticResource Layout.Dashboard.HeroMinHeight}" />
+    </Style>
+
+    <Style Selector="Border.dashboard-hero TextBlock.hero-title">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Hero.TextPrimary}" />
+    </Style>
+
+    <Style Selector="Border.dashboard-hero TextBlock.hero-copy">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Hero.TextSecondary}" />
+    </Style>
+
+    <Style Selector="TextBlock.hero-stat-value">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Title.Lg}" />
+        <Setter Property="FontFamily" Value="Consolas,monospace" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Hero.TextPrimary}" />
+    </Style>
+
+    <Style Selector="TextBlock.hero-stat-label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Hero.TextSecondary}" />
+    </Style>
+
+    <Style Selector="Border.hero-stat-divider">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Hero.TileBorder}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style Selector="Border.dashboard-stat">
@@ -375,5 +406,64 @@
 
     <Style Selector="StackPanel.section-stack">
         <Setter Property="Spacing" Value="{StaticResource Space.12}" />
+    </Style>
+
+    <!-- 首页启动台：分组标题（带计数徽章）+ 4 列等宽工具卡片矩阵。
+         数据复用侧栏 GroupMenuItems，点击走 SelectMenu 命令链路，与侧栏导航完全同源 -->
+    <Style Selector="TextBlock.launcher-group-title">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    </Style>
+
+    <Style Selector="Button.tool-entry-card">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+        <Setter Property="Padding" Value="{StaticResource Thickness.12}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="52" />
+    </Style>
+
+    <Style Selector="Button.tool-entry-card:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Strong}" />
+    </Style>
+
+    <Style Selector="Button.tool-entry-card:pressed">
+        <Setter Property="Background" Value="{DynamicResource Brush.Nav.SelectedBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Strong}" />
+    </Style>
+
+    <!-- 悬停时图章底色翻转为面板底，避免与整卡的 Accent.Soft 底同色而消失 -->
+    <Style Selector="Button.tool-entry-card:pointerover Border.tool-entry-glyph">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel.Background}" />
+    </Style>
+
+    <Style Selector="Border.tool-entry-glyph">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.tool-entry-glyph TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.tool-entry-name">
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.BodyLarge}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 </Styles>

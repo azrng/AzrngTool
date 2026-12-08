@@ -174,7 +174,7 @@
     <x:Double x:Key="Layout.Badge.BarHeight">4</x:Double>
     <GridLength x:Key="Layout.Shell.SidebarWidth">248</GridLength>
     <x:Double x:Key="Layout.Shell.ContentMaxWidth">1024</x:Double>
-    <x:Double x:Key="Layout.Dashboard.HeroMinHeight">132</x:Double>
+    <x:Double x:Key="Layout.Dashboard.HeroMinHeight">96</x:Double>
 
     <Thickness x:Key="Thickness.4">4</Thickness>
     <Thickness x:Key="Thickness.8">8</Thickness>
@@ -202,6 +202,8 @@
     <Thickness x:Key="Thickness.Top.15">0,15,0,0</Thickness>
     <Thickness x:Key="Thickness.Top.20">0,20,0,0</Thickness>
     <Thickness x:Key="Thickness.Bottom.10">0,0,0,10</Thickness>
+    <Thickness x:Key="Thickness.Bottom.16">0,0,0,16</Thickness>
+    <Thickness x:Key="Thickness.0.0.8.8">0,0,8,8</Thickness>
     <Thickness x:Key="Thickness.Right.10">0,0,10,0</Thickness>
     <Thickness x:Key="Thickness.Right.16">0,0,16,0</Thickness>
     <Thickness x:Key="Thickness.Right.30">0,0,30,0</Thickness>
@@ -226,4 +228,10 @@
 
     <SolidColorBrush x:Key="Brush.Brand.ExcelBackground">#FF1F8F45</SolidColorBrush>
     <SolidColorBrush x:Key="Brush.Brand.ExcelBorder">#FF187238</SolidColorBrush>
+
+    <!-- 首页 Hero：藏蓝渐变与反白文字（明暗主题共用同一取值，见 design-system.yaml layout.shell.hero） -->
+    <Color x:Key="Color.Hero.GradientStart">#FF122554</Color>
+    <Color x:Key="Color.Hero.GradientEnd">#FF1A387F</Color>
+    <SolidColorBrush x:Key="Brush.Hero.TextPrimary">#FFFFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="Brush.Hero.TextSecondary">#CCFFFFFF</SolidColorBrush>
 </ResourceDictionary>

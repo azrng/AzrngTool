@@ -15,6 +15,7 @@
     x:Class="AzrngTools.Views.MainWindow"
     x:DataType="vm:MainWindowViewModel"
     x:Name="RootWindow"
+    KeyDown="OnWindowKeyDown"
     xmlns="https://github.com/avaloniaui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -115,6 +116,7 @@
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="{StaticResource Space.12}">
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.8}">
                         <TextBox
+                            x:Name="SidebarSearchBox"
                             Classes="clearButton"
                             Text="{Binding SearchKeyword}"
                             IsVisible="{Binding !IsSidebarCollapsed}"

@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Controls.Notifications;
 using AzrngTools.Models;
 using AzrngTools.Utils.Events;
@@ -60,6 +61,28 @@ namespace AzrngTools.Views
         }
 
         private ListBox? _lastNavListBox;
+
+        // 键盘快捷流（纯视图交互，不含业务逻辑）：Ctrl+K 聚焦侧栏搜索并全选，
+        // Esc 在搜索框聚焦时清空关键词（经双向绑定走既有防抖过滤链路）
+        private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (DataContext is not MainWindowViewModel)
+            {
+                return;
+            }
+
+            if (e.Key == Key.K && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                SidebarSearchBox.Focus();
+                SidebarSearchBox.SelectAll();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape && SidebarSearchBox.IsFocused)
+            {
+                SidebarSearchBox.Text = string.Empty;
+                e.Handled = true;
+            }
+        }
 
         private void OnGroupListBoxSelectionChanged(object? sender, SelectionChangedEventArgs e)
         {

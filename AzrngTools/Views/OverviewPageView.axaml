@@ -4,86 +4,84 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:AzrngTools.Models"
     xmlns:vm="clr-namespace:AzrngTools.ViewModels"
+    xmlns:conv="clr-namespace:AzrngTools.Converters"
     d:DesignHeight="760"
     d:DesignWidth="1100"
     x:DataType="vm:OverviewPageViewModel"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <conv:FirstCharConverter x:Key="FirstCharConverter" />
+    </UserControl.Resources>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="{StaticResource Thickness.15}" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource Space.12}">
+        <Grid Margin="{StaticResource Thickness.15}" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.12}">
+            <!-- Hero：藏蓝渐变反白面板，左侧主张右侧行内统计（不再单设统计卡行） -->
             <Border Grid.Row="0" Classes="dashboard-hero">
-                <StackPanel Spacing="{StaticResource Space.10}">
-                    <TextBlock Classes="hero-eyebrow" Text="AzrngTools 开发工具集" />
-                    <TextBlock Classes="hero-title" Text="覆盖数据库、接口调试、生成加密、编码解码与格式化的日常开发工作台" />
+                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="0" Spacing="{StaticResource Space.6}" VerticalAlignment="Center">
+                        <TextBlock Classes="hero-title" Text="打开即用的本地工具箱" />
+                        <TextBlock Classes="hero-copy" Text="生成 · 加密 · 编码解码 · 格式化 · 文档处理，全部本地完成，数据不出本机" />
+                    </StackPanel>
 
-                    <WrapPanel Classes="tool-actions">
-                        <Border Classes="badge-pill">
-                            <TextBlock Classes="badge-text" Text=".NET 10" />
-                        </Border>
-                        <Border Classes="badge-pill">
-                            <TextBlock Classes="badge-text" Text="Avalonia 12" />
-                        </Border>
-                        <Border Classes="badge-pill">
-                            <TextBlock Classes="badge-text" Text="数据库 / 接口 / 文本" />
-                        </Border>
-                    </WrapPanel>
-                </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space.20}" VerticalAlignment="Center">
+                        <StackPanel Spacing="{StaticResource Space.2}">
+                            <TextBlock Classes="hero-stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TotalToolCount}" />
+                            <TextBlock Classes="hero-stat-label" Text="可用工具" />
+                        </StackPanel>
+                        <Border Classes="hero-stat-divider" />
+                        <StackPanel Spacing="{StaticResource Space.2}">
+                            <TextBlock Classes="hero-stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CategoryCount}" />
+                            <TextBlock Classes="hero-stat-label" Text="功能分组" />
+                        </StackPanel>
+                        <Border Classes="hero-stat-divider" />
+                        <StackPanel Spacing="{StaticResource Space.2}">
+                            <TextBlock Classes="hero-stat-value" Text="100%" />
+                            <TextBlock Classes="hero-stat-label" Text="本地运行" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
             </Border>
 
-            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Space.12}">
-                <Border Grid.Column="0" Classes="dashboard-stat">
-                    <StackPanel Spacing="{StaticResource Space.6}">
-                        <TextBlock Classes="stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TotalToolCount}" />
-                        <TextBlock Classes="stat-label" Text="可用工具入口" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="1" Classes="dashboard-stat">
-                    <StackPanel Spacing="{StaticResource Space.6}">
-                        <TextBlock Classes="stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CategoryCount}" />
-                        <TextBlock Classes="stat-label" Text="功能分组" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2" Classes="dashboard-stat">
-                    <StackPanel Spacing="{StaticResource Space.6}">
-                        <TextBlock Classes="stat-value" Text="Light / Dark" />
-                        <TextBlock Classes="stat-label" Text="亮暗主题" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <Grid Grid.Row="2" ColumnDefinitions="*" ColumnSpacing="{StaticResource Space.12}">
-                <Border Grid.Column="0" Classes="tool-card-roomy">
-                    <StackPanel Spacing="{StaticResource Space.12}">
-                        <StackPanel Spacing="{StaticResource Space.4}">
-                            <TextBlock Classes="section-title" Text="当前能力范围" />
-                            <TextBlock Classes="section-copy" Text="左侧导航按场景组织工具，适合在开发、调试、数据查看和文本处理之间快速切换。" />
+            <!-- 启动台：4 列等宽工具卡片矩阵直接铺在内容区，不再包外层卡片；
+                 点击经 SelectMenuCommand 触发与侧栏一致的导航链路（含页面缓存与页头更新） -->
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).GroupMenuItems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:MenuBar">
+                        <StackPanel Margin="{StaticResource Thickness.Bottom.16}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}" Margin="{StaticResource Thickness.Bottom.10}">
+                                <TextBlock Classes="launcher-group-title" Text="{Binding Title}" VerticalAlignment="Center" />
+                                <Border Classes="badge-pill compact">
+                                    <TextBlock Classes="badge-text" Text="{Binding Child.Count}" />
+                                </Border>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Child}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:MenuBar">
+                                        <Button
+                                            Classes="tool-entry-card"
+                                            Margin="{StaticResource Thickness.0.0.8.8}"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectMenuCommand}"
+                                            CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.10}">
+                                                <Border Classes="tool-entry-glyph">
+                                                    <TextBlock Text="{Binding Title, Converter={StaticResource FirstCharConverter}}" />
+                                                </Border>
+                                                <TextBlock Classes="tool-entry-name" Text="{Binding Title}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-
-                        <Border Classes="dashboard-note">
-                            <StackPanel Spacing="{StaticResource Space.8}">
-                                <TextBlock Classes="metric-label" Text="1. 数据库与接口" />
-                                <TextBlock Classes="section-copy" Text="数据库工作台支持连接浏览、对象详情、查询预览与文档导出；接口调试用于快速组织请求并查看响应。" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Classes="dashboard-note">
-                            <StackPanel Spacing="{StaticResource Space.8}">
-                                <TextBlock Classes="metric-label" Text="2. 编码、生成与加密" />
-                                <TextBlock Classes="section-copy" Text="内置 GUID、密码、JSON Schema、AES、DES、SM4、RSA、Hash、Base64、URL、JWT、Gzip 等常用处理入口。" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Classes="dashboard-note">
-                            <StackPanel Spacing="{StaticResource Space.8}">
-                                <TextBlock Classes="metric-label" Text="3. 格式化与辅助" />
-                                <TextBlock Classes="section-copy" Text="提供 JSON、SQL、XML、正则、字数统计、人民币大写、时间戳、翻译、硬件信息和关于更新等辅助能力。" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </Border>
-            </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </Grid>
     </ScrollViewer>
 </UserControl>
