@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Avalonia.Threading;
 using AzrngTools.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,8 +9,11 @@ namespace AzrngTools;
 internal sealed class Program
 {
     /// <summary>
-    /// 启动耗时锚点：静态字段初始化发生在 Main 执行前（进程内最早的托管代码之一），
-    /// 主窗口首次打开时由 MainWindow.OnWindowOpened 结算并写性能日志（T026 关 R2R 后启动变慢，需要实机数据跟踪）。
+    /// 启动耗时锚点：Main 入口 → 主窗口首次打开，由 MainWindow.OnWindowOpened 结算并写性能日志
+    /// （T026 关 R2R 后启动变慢，需要实机数据跟踪）。
+    /// 必须配合 Main 首行的 RuntimeHelpers.RunClassConstructor 使用：本类型只有字段初始化器，
+    /// 编译器标为 beforefieldinit，CLR 允许把静态初始化推迟到首次静态成员访问——而 Main 不触碰本字段，
+    /// 首次访问发生在 OnWindowOpened 内，导致计时器与结算同时发生、耗时恒记 0ms（T051 修）。
     /// </summary>
     internal static readonly Stopwatch StartupStopwatch = Stopwatch.StartNew();
 
@@ -19,6 +23,9 @@ internal sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // 显式触发静态初始化，把 StartupStopwatch 锚点钉在 Main 入口，此后计时才有意义
+        RuntimeHelpers.RunClassConstructor(typeof(Program).TypeHandle);
+
         RegisterAppDomainExceptionHandler();
         RegisterUnobservedTaskExceptionHandler();
 
