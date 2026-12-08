@@ -49,18 +49,18 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="12.1.6" />
+        <PackageReference Include="Avalonia" Version="12.2.1" />
         <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
-        <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
-        <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
-        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6">
+        <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+        <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1">
             <TreatAsUsed>true</TreatAsUsed>
         </PackageReference>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
             <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="Azrng.Core" Version="2.0.0" />
+        <PackageReference Include="Azrng.Core" Version="2.1.0" />
         <!-- 硬件指纹采集（硬件信息页）专用依赖，体积优化暂时移除；恢复时取消注释，
               并还原 HardwareInfoCacheService.CollectSnapshot 中的采集调用 -->
         <!-- <PackageReference Include="Common.Windows.Core" Version="0.0.6" /> -->
@@ -70,13 +70,13 @@
         <PackageReference Include="Semi.Avalonia" Version="12.1.0.2">
             <TreatAsUsed>true</TreatAsUsed>
         </PackageReference>
-        <PackageReference Include="Irihi.Ursa" Version="2.3.1" />
-        <PackageReference Include="Irihi.Ursa.Themes.Semi" Version="2.3.1" />
+        <PackageReference Include="Irihi.Ursa" Version="2.3.2" />
+        <PackageReference Include="Irihi.Ursa.Themes.Semi" Version="2.3.2" />
         <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
         <PackageReference Include="AzrngCommon.Security" Version="1.2.1" />
         <PackageReference Include="GTranslate" Version="2.4.0" />
         <PackageReference Include="Markdown.Avalonia" Version="12.0.2" />
-        <PackageReference Include="YamlDotNet" Version="18.1.0" />
+        <PackageReference Include="YamlDotNet" Version="18.1.1" />
         <PackageReference Include="NPOI" Version="2.8.1" />
 <!-- 显式引用升级传递依赖版本，清除安全 advisory（Pkcs←PdfSharp 链、Xml←NPOI 链，10.0.10 均有 High 公告） -->
 <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
