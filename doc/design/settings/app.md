@@ -4,7 +4,7 @@ doc_type: design
 module: settings
 feature: app
 status: in-review
-last_updated: 2026-09-12
+last_updated: 2026-12-12
 related:
   - doc/requirements/settings/app.md
   - doc/design/architecture.md
@@ -17,7 +17,7 @@ related:
 ## 需求追溯
 
 - 关联需求：`REQ-SETTINGS-001`。
-- 覆盖：硬件信息页、关于页与更新链路、主题偏好、侧栏常用入口推荐。
+- 覆盖：硬件信息页、关于页与更新链路、主题偏好、首页常用工具推荐。
 - 不覆盖：多语言、设置中心页等范围外能力。
 
 ## 契约引用
@@ -62,7 +62,7 @@ AppUpdateService 获取最新版本并比较
 - 最近分 = `e^(-天数 / 7)`（一周量级的衰减）；
 - 最终分 = 频率分 × 0.75 + 最近分 × 0.25。
 
-侧栏常用入口按最终分取前 3 个；统计数据经 2 秒防抖落盘到用户目录 JSON。
+首页按最终分取前 3 个有效工具，缺项时依次用 JSON 格式化、GUID 生成器和 URL 编码解码补齐并去重。仅用户主动切换并成功打开工具时计数，启动恢复、首页与重复选中当前工具不计数。返回首页时刷新推荐。统计数据经 2 秒防抖写入本机 `tool-usage-stats.json`，正常退出时保存待写记录。
 
 ### 关键技术决策
 

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -57,9 +56,7 @@ public partial class MainWindowViewModel : ViewModelBase
     // 启动恢复完成前不提交会话存档：ctor 的初始首页选中不得覆盖上次会话记录
     private bool _sessionSaveEnabled;
 
-    private List<MenuBar> _allRootMenus = [];
-    private List<MenuBar> _allGroupMenus = [];
-    private MenuBar? _homeMenu;
+    private readonly MenuBar _homeMenu = new("首页", typeof(OverviewPageViewModel));
     private MenuBar? _currentSidebarItem;
 
     public MainWindowViewModel(
@@ -73,19 +70,16 @@ public partial class MainWindowViewModel : ViewModelBase
         _themePreferenceService = themePreferenceService;
         _pageInputStore = pageInputStore;
 
-        CreateMenuBars();
+        GroupMenuItems = CreateMenuBars();
         BuildToolLookup();
-        RootMenuItems = new ObservableCollection<MenuBar>(BuildCommonEntries(string.Empty));
-        GroupMenuItems = new ObservableCollection<MenuBar>(_allGroupMenus);
-        HomeGroupRows = _allGroupMenus.Chunk(3).Select(groups => new HomeToolGroupRow(groups)).ToArray();
+        RootMenuItems = BuildCommonEntries();
+        HomeGroupRows = GroupMenuItems.Chunk(3).Select(groups => new HomeToolGroupRow(groups)).ToArray();
         foreach (var group in GroupMenuItems)
         {
             group.PropertyChanged += OnGroupPropertyChanged;
         }
 
-        AppTitle = "AzrngTools";
-        TotalToolCount = _allGroupMenus.Sum(group => group.Child?.Count ?? 0);
-        CategoryCount = _allGroupMenus.Count;
+        TotalToolCount = GroupMenuItems.Sum(group => group.Child.Count);
         ApplyMenuFilter();
 
         // 主题切换由 Ursa ThemeToggleButton 直接驱动应用主题变体，
@@ -95,16 +89,13 @@ public partial class MainWindowViewModel : ViewModelBase
             currentApp.ActualThemeVariantChanged += OnActualThemeVariantChanged;
         }
 
-        SelectedListItem = _homeMenu is null
-            ? RootMenuItems.FirstOrDefault()
-            : CloneMenu(_homeMenu);
+        SelectedListItem = _homeMenu;
     }
 
     [ObservableProperty]
-    private ObservableCollection<MenuBar> _rootMenuItems = [];
+    private MenuBar[] _rootMenuItems = [];
 
-    [ObservableProperty]
-    private ObservableCollection<MenuBar> _groupMenuItems = [];
+    public IReadOnlyList<MenuBar> GroupMenuItems { get; }
 
     public IReadOnlyList<HomeToolGroupRow> HomeGroupRows { get; }
 
@@ -115,7 +106,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private object? _currentPage;
 
     [ObservableProperty]
-    private string _searchKeyword = string.Empty;
+    private string? _searchKeyword = string.Empty;
 
     [ObservableProperty]
     private MenuBar[] _searchResults = [];
@@ -128,23 +119,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool IsHomeSelected => SelectedListItem?.MenuType == typeof(OverviewPageViewModel);
     public string SearchPlaceholder => $"搜索 {TotalToolCount} 个工具";
 
-    [ObservableProperty]
-    private string _appTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _currentPageTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _currentPageSubtitle = string.Empty;
-
-    [ObservableProperty]
-    private int _totalToolCount;
-
-    [ObservableProperty]
-    private int _visibleToolCount;
-
-    [ObservableProperty]
-    private int _categoryCount;
+    public int TotalToolCount { get; }
 
     [ObservableProperty]
     private string _searchSummary = string.Empty;
@@ -158,18 +133,17 @@ public partial class MainWindowViewModel : ViewModelBase
         ? "M8 4L14 10L8 16"
         : "M12 4L6 10L12 16";
 
-    private void CreateMenuBars()
+    private static IReadOnlyList<MenuBar> CreateMenuBars()
     {
-        var menus = new List<MenuBar>
-        {
-            new("首页", typeof(OverviewPageViewModel)),
+        return
+        [
             new MenuBar
             {
                 Title = "网络与接口",
                 IconPath = "M3 4H17V15H3Z M7 8L9 10L7 12 M11 12H14",
                 Child =
                 [
-                    new MenuBar("接口调试", typeof(ApiRequestPageViewModel))
+                    new MenuBar("接口调试", typeof(ApiRequestPageViewModel)) { SearchAliases = ["API", "HTTP", "API调试"] }
                 ]
             },
             new MenuBar
@@ -199,6 +173,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 [
                     new MenuBar("GUID生成器", typeof(GuidShowPageViewModel), "生成并复制唯一标识符")
                     {
+                        SearchAliases = ["UUID"],
                         IconPath = "M7 3L5 17 M14 3L12 17 M3 8H17 M2 13H16"
                     },
                     new MenuBar("HASH", typeof(HashPageViewModel)),
@@ -241,12 +216,13 @@ public partial class MainWindowViewModel : ViewModelBase
                     new MenuBar("文本压缩", typeof(StringPageViewModel)),
                     new MenuBar("JSON格式化", typeof(JsonPageViewModel), "格式化、压缩和转义 JSON")
                     {
+                        SearchAliases = ["JSON", "JSON压缩", "JSON转义"],
                         IconPath = "M7 3H5L4 5V8L2 10L4 12V15L5 17H7 M13 3H15L16 5V8L18 10L16 12V15L15 17H13"
                     },
-                    new MenuBar("SQL操作", typeof(SqlFormatPageViewModel)),
+                    new MenuBar("SQL操作", typeof(SqlFormatPageViewModel)) { SearchAliases = ["SQL格式化"] },
                     new MenuBar("XML转HTML", typeof(XmlToHtmlPageViewModel)),
                     new MenuBar("JSON/YAML/XML/ENV互转", typeof(JsonYamlXmlPageViewModel)),
-                    new MenuBar("正则表达式测试", typeof(RegexAnalysisViewModel)),
+                    new MenuBar("正则表达式测试", typeof(RegexAnalysisViewModel)) { SearchAliases = ["Regex"] },
                     new MenuBar("字数统计", typeof(WordCountPageViewModel)),
                     new MenuBar("人民币大写转换", typeof(RMBConvertPageViewModel)),
                     new MenuBar("MIME类型查询", typeof(MimeQueryPageViewModel))
@@ -258,7 +234,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 IconPath = "M4 10H5 M9 10H10 M14 10H15",
                 Child =
                 [
-                    new MenuBar("Unix时间戳", typeof(UnixTimestampPageViewModel)),
+                    new MenuBar("Unix时间戳", typeof(UnixTimestampPageViewModel)) { SearchAliases = ["Timestamp"] },
                     new MenuBar("翻译", typeof(TranslatorPageViewModel))
                 ]
             },
@@ -274,29 +250,27 @@ public partial class MainWindowViewModel : ViewModelBase
                     new MenuBar("关于", typeof(AboutPageViewModel))
                 ]
             }
-        };
-
-        _allRootMenus = menus.Where(menu => menu.MenuType is not null).ToList();
-        _allGroupMenus = menus.Where(menu => menu.Child?.Count > 0).ToList();
-        _homeMenu = _allRootMenus.FirstOrDefault(menu => menu.MenuType == typeof(OverviewPageViewModel));
+        ];
     }
 
     private void BuildToolLookup()
     {
-        _toolMenuLookup.Clear();
-
-        foreach (var menu in _allRootMenus.Concat(_allGroupMenus.SelectMany(group => group.Child ?? [])))
+        foreach (var group in GroupMenuItems)
         {
-            if (menu.MenuType is null)
+            foreach (var tool in group.Child)
             {
-                continue;
+                // 任意工具都可能进入首页常用卡片，没有专属说明时沿用分类信息。
+                if (string.IsNullOrEmpty(tool.ToolTip))
+                {
+                    tool.ToolTip = group.Title;
+                    tool.IconPath = group.IconPath;
+                }
+                _toolMenuLookup[GetMenuKey(tool)] = tool;
             }
-
-            _toolMenuLookup[GetMenuKey(menu)] = menu;
         }
     }
 
-    partial void OnSearchKeywordChanged(string value)
+    partial void OnSearchKeywordChanged(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -322,6 +296,14 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void ExpandGroup(MenuBar group)
+    {
+        SearchKeyword = string.Empty;
+        IsSidebarCollapsed = false;
+        group.IsExpanded = true;
+    }
+
+    [RelayCommand]
     private void SelectMenu(MenuBar menu)
     {
         if (menu?.MenuType is null)
@@ -329,42 +311,44 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
+        // 只有用户主动切换并成功打开工具才计数，启动恢复直接设置选中项。
+        var previousPage = CurrentPage;
         SelectedListItem = menu;
         SearchKeyword = string.Empty;
+        if (!IsHomeSelected && !ReferenceEquals(previousPage, CurrentPage))
+        {
+            _toolUsageStatsService.RecordToolUsage(GetMenuKey(menu), menu.Title);
+        }
     }
 
     [RelayCommand]
     private void GoHome()
     {
-        if (_homeMenu is null)
-        {
-            return;
-        }
-
-        SelectMenu(CloneMenu(_homeMenu));
+        RootMenuItems = BuildCommonEntries();
+        SelectMenu(_homeMenu);
     }
 
     private void ApplyMenuFilter()
     {
-        var keyword = SearchKeyword.Trim();
-        if (keyword == _appliedSearch)
+        var keyword = NormalizeSearch(SearchKeyword);
+        if (keyword.Equals(_appliedSearch, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
         _appliedSearch = keyword;
-        // 首页工具卡和普通侧栏共享完整分组，搜索只更新独立的候选列表。
+        // 同级结果保留菜单顺序，分类命中不能抢占具体工具的回车入口。
         SearchResults = keyword.Length == 0 ? [] : GroupMenuItems
-            .SelectMany(group => group.Child.Where(tool => MatchesMenu(group, keyword) || MatchesMenu(tool, keyword)))
+            .SelectMany(group => group.Child.Select(tool => (Tool: tool, Rank: SearchRank(group, tool, keyword))))
+            .Where(item => item.Rank >= 0)
+            .OrderBy(item => item.Rank)
+            .Select(item => item.Tool)
             .ToArray();
         CandidateIndex = SearchResults.Length == 0 ? -1 : 0;
         OnPropertyChanged(nameof(ShowSearchResults));
         OnPropertyChanged(nameof(ShowNavigationGroups));
-        VisibleToolCount = keyword.Length == 0 ? TotalToolCount : SearchResults.Length;
-        SearchSummary = VisibleToolCount == 0
+        SearchSummary = SearchResults.Length == 0
             ? "未找到匹配工具"
-            : string.IsNullOrWhiteSpace(SearchKeyword)
-                ? $"当前展示 {VisibleToolCount} 个工具"
-                : $"已匹配 {VisibleToolCount} 个工具";
+            : $"已匹配 {SearchResults.Length} 个工具";
     }
 
     internal void MoveSearchCandidate(int delta)
@@ -429,7 +413,6 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         CurrentPage = page;
-        UpdatePageHeader(value);
     }
 
     /// <summary>
@@ -448,8 +431,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
             if (saved.TryGetValue(nameof(SelectedListItem), out var menuKey)
                 && !string.IsNullOrWhiteSpace(menuKey)
-                && _toolMenuLookup.TryGetValue(menuKey, out var menu)
-                && menu.MenuType != typeof(OverviewPageViewModel))
+                && _toolMenuLookup.TryGetValue(menuKey, out var menu))
             {
                 // 直接复用菜单注册表实例，触发与手动点击一致的导航链路
                 SelectedListItem = menu;
@@ -479,110 +461,35 @@ public partial class MainWindowViewModel : ViewModelBase
         });
     }
 
-    private IEnumerable<MenuBar> BuildCommonEntries(string keyword)
+    private MenuBar[] BuildCommonEntries()
     {
-        var addedKeys = new HashSet<string>(StringComparer.Ordinal);
-        return GetRankedCommonMenus(keyword, addedKeys, MaxCommonEntryCount).ToList();
+        var rankedKeys = _toolUsageStatsService.GetTopToolKeys(_toolMenuLookup.Count);
+        return rankedKeys.Concat(DefaultCommonToolTypes.Select(GetMenuKey))
+            .Distinct(StringComparer.Ordinal)
+            .Select(key => _toolMenuLookup.GetValueOrDefault(key))
+            .OfType<MenuBar>()
+            .Take(MaxCommonEntryCount)
+            .ToArray();
     }
 
-    private IEnumerable<MenuBar> GetRankedCommonMenus(string keyword, HashSet<string> addedKeys, int maxCount)
+    private static string NormalizeSearch(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? string.Empty : string.Concat(value.Where(c => !char.IsWhiteSpace(c)));
+
+    private static int SearchRank(MenuBar group, MenuBar tool, string keyword)
     {
-        foreach (var key in _toolUsageStatsService.GetTopToolKeys(_toolMenuLookup.Count))
+        const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+        var title = NormalizeSearch(tool.Title);
+        if (title.Equals(keyword, comparison) || tool.SearchAliases.Contains(keyword, StringComparer.OrdinalIgnoreCase))
         {
-            if (!TryBuildCommonMenu(key, keyword, addedKeys, out var menu))
-            {
-                continue;
-            }
-
-            if (menu is null)
-            {
-                continue;
-            }
-
-            yield return menu;
-            if (addedKeys.Count >= maxCount)
-            {
-                yield break;
-            }
+            return 0;
         }
 
-        foreach (var defaultToolType in DefaultCommonToolTypes)
+        if (title.Contains(keyword, comparison))
         {
-            if (!TryBuildCommonMenu(GetMenuKey(defaultToolType), keyword, addedKeys, out var menu))
-            {
-                continue;
-            }
-
-            if (menu is null)
-            {
-                continue;
-            }
-
-            yield return menu;
-            if (addedKeys.Count >= maxCount)
-            {
-                yield break;
-            }
-        }
-    }
-
-    private bool TryBuildCommonMenu(string key, string keyword, HashSet<string> addedKeys, out MenuBar? menu)
-    {
-        menu = null;
-
-        if (string.IsNullOrWhiteSpace(key) || addedKeys.Contains(key))
-        {
-            return false;
+            return 1;
         }
 
-        if (!_toolMenuLookup.TryGetValue(key, out var source) || source.MenuType == typeof(OverviewPageViewModel))
-        {
-            return false;
-        }
-
-        if (!MatchesMenu(source, keyword))
-        {
-            return false;
-        }
-
-        addedKeys.Add(key);
-        menu = CloneMenu(source);
-        return true;
-    }
-
-    private void UpdatePageHeader(MenuBar menu)
-    {
-        CurrentPageTitle = menu.Title;
-
-        if (menu.Title == "首页")
-        {
-            CurrentPageSubtitle = "开发工具总览，覆盖接口、编码、加密、格式化与系统辅助能力。";
-            return;
-        }
-
-        var parent = _allGroupMenus.FirstOrDefault(group =>
-            group.Child?.Any(child => child.Title == menu.Title && child.MenuType == menu.MenuType) == true);
-
-        CurrentPageSubtitle = parent is null
-            ? "当前工具页面。"
-            : $"{parent.Title} · 直接可用的单页工具。";
-    }
-
-    private static bool MatchesMenu(MenuBar menu, string keyword)
-    {
-        return string.IsNullOrWhiteSpace(keyword)
-               || menu.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static MenuBar CloneMenu(MenuBar source)
-    {
-        return new MenuBar
-        {
-            Title = source.Title,
-            MenuType = source.MenuType,
-            ToolTip = source.ToolTip,
-            IconPath = source.IconPath
-        };
+        return NormalizeSearch(group.Title).Contains(keyword, comparison) ? 2 : -1;
     }
 
     private void OnGroupPropertyChanged(object? sender, PropertyChangedEventArgs e)

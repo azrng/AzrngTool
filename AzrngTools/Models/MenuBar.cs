@@ -31,6 +31,9 @@ public partial class MenuBar : ObservableObject
     /// </summary>
     public string ToolTip { get; set; } = string.Empty;
 
+    /// <summary>精确匹配的搜索别名，不改变菜单显示名称。</summary>
+    public string[] SearchAliases { get; init; } = [];
+
     /// <summary>侧栏和首页入口使用的线形图标路径。</summary>
     public string IconPath { get; set; } = "M4 4H16V16H4Z M7 8H13 M7 12H13";
 

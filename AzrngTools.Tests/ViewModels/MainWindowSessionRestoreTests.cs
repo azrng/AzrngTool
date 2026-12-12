@@ -10,6 +10,40 @@ namespace AzrngTools.Tests.ViewModels;
 // 主窗口会话恢复回归：上次页面导航与侧栏折叠按存档还原，无存档时保持默认首页
 public class MainWindowSessionRestoreTests
 {
+    [Theory]
+    [InlineData("格式化", "JSON格式化")]
+    [InlineData("JSON", "JSON格式化")]
+    [InlineData(" json　格式 化 ", "JSON格式化")]
+    [InlineData("API", "接口调试")]
+    [InlineData("uuid", "GUID生成器")]
+    [InlineData("HMAC HASH", "HMAC HASH")]
+    [InlineData("文档工具", "PDF管理")]
+    public void Search_PrioritizesToolsAndAliases_WithoutChangingPage(string keyword, string expected)
+    {
+        var vm = CreateViewModel(TestPageInputStores.Create());
+        var initial = vm.SelectedListItem;
+        vm.SearchKeyword = keyword;
+        vm.MoveSearchCandidate(0);
+        Assert.Equal(expected, vm.SearchResults.FirstOrDefault()?.Title);
+        Assert.Equal(0, vm.CandidateIndex);
+        Assert.Equal(vm.SearchResults.Length, vm.SearchResults.Distinct().Count());
+        Assert.Same(initial, vm.SelectedListItem);
+        Assert.True(vm.OpenSearchCandidate());
+        Assert.Equal(expected, vm.SelectedListItem?.Title);
+        Assert.Empty(vm.SearchResults);
+    }
+
+    [Fact]
+    public void Search_ClearingWithNull_ReturnsToNavigation()
+    {
+        var vm = CreateViewModel(TestPageInputStores.Create());
+        vm.SearchKeyword = "PDF";
+        vm.MoveSearchCandidate(0);
+        vm.SearchKeyword = null;
+        Assert.True(vm.ShowNavigationGroups);
+        Assert.Empty(vm.SearchResults);
+    }
+
     [Fact]
     public void RestoreLastSession_WithArchive_NavigatesToLastPageAndRestoresSidebar()
     {

@@ -12,7 +12,7 @@ namespace AzrngTools.Services;
 /// 3. 最近使用分使用 e^(-days / 7) 衰减，兼顾近期活跃度。
 /// 4. 最终分数 = 频率分 * 0.75 + 最近分 * 0.25。
 /// </summary>
-public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISingletonDependency
+public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISingletonDependency, IDisposable
 {
     private const int DebounceIntervalMs = 2000;
 
@@ -20,11 +20,14 @@ public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISin
     private readonly string _filePath;
     private readonly Timer _saveTimer;
     private bool _isDirty;
-    private ToolUsageStore _store;
+    private bool _disposed;
+    private readonly ToolUsageStore _store;
 
     public ToolUsageStatsService()
         : this(GetStoreFilePath())
     {
+        // 正常退出可能早于两秒防抖，最后一次用户操作也要保存。
+        AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
     }
 
     /// <summary>测试钩子：指定存档文件路径，避免测试读写真实用户目录（与 PageInputStoreService 同模式）。</summary>
@@ -45,6 +48,10 @@ public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISin
 
         lock (_syncRoot)
         {
+            if (_disposed)
+            {
+                return;
+            }
             var now = DateTime.UtcNow;
             var record = _store.Records.FirstOrDefault(item => item.MenuKey == menuKey);
             if (record is null)
@@ -62,10 +69,26 @@ public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISin
             record.UseCount += 1;
             record.LastUsedUtc = now;
             _isDirty = true;
+            _saveTimer.Stop();
+            _saveTimer.Start();
         }
+    }
 
-        _saveTimer.Stop();
-        _saveTimer.Start();
+    private void OnProcessExit(object? sender, EventArgs e) => Dispose();
+
+    public void Dispose()
+    {
+        lock (_syncRoot)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+            _disposed = true;
+            AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
+            _saveTimer.Dispose();
+        }
+        FlushIfNeeded();
     }
 
     private void FlushIfNeeded()
@@ -77,8 +100,16 @@ public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISin
                 return;
             }
 
-            SaveStore(_store);
-            _isDirty = false;
+            try
+            {
+                SaveStore(_store);
+                _isDirty = false;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // 保留待写标记，下一次工具切换或退出时重试。
+                AppLog.LogError($"保存工具使用统计失败: {ex.Message}");
+            }
         }
     }
 
@@ -127,7 +158,13 @@ public sealed partial class ToolUsageStatsService : IToolUsageStatsService, ISin
             }
 
             var json = File.ReadAllText(_filePath);
-            return JsonSerializer.Deserialize(json, ToolUsageStatsJsonContext.Default.ToolUsageStore) ?? new ToolUsageStore();
+            var store = JsonSerializer.Deserialize(json, ToolUsageStatsJsonContext.Default.ToolUsageStore);
+            if (store?.Records is null)
+            {
+                return new ToolUsageStore();
+            }
+            store.Records.RemoveAll(record => record is null || string.IsNullOrWhiteSpace(record.MenuKey));
+            return store;
         }
         catch (Exception ex)
         {

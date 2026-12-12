@@ -27,7 +27,7 @@
             <Border Classes="shell-brand">
                 <TextBlock Classes="shell-brand-text" Text="AZ" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <TextBlock Classes="shell-title-name" Text="{Binding AppTitle}" VerticalAlignment="Center" />
+            <TextBlock Classes="shell-title-name" Text="{Binding $parent[Window].Title}" VerticalAlignment="Center" />
         </StackPanel>
     </u:UrsaWindow.LeftContent>
     <u:UrsaWindow.RightContent>
@@ -89,6 +89,21 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+
+                    <ScrollViewer Grid.Row="3" IsVisible="{Binding IsSidebarCollapsed}" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding GroupMenuItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:MenuBar">
+                                    <Button Classes="shell-tool-row shell-group-icon"
+                                            ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExpandGroupCommand}"
+                                            CommandParameter="{Binding}">
+                                        <PathIcon Classes="tool-icon shell-glyph" Data="{Binding IconPath}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
 
                     <ScrollViewer Grid.Row="3" IsVisible="{Binding ShowNavigationGroups}" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding GroupMenuItems}">
