@@ -69,6 +69,8 @@ public class MainWindowSearchTests
             Dispatcher.UIThread.RunJobs();
             Assert.Equal("Word转Markdown", vm.CurrentPageTitle);
             Assert.Empty(vm.SearchKeyword);
+            Assert.True(vm.SelectedListItem!.IsCurrent);
+            Assert.True(vm.GroupMenuItems.Single(group => group.Title == "文档工具").IsExpanded);
             window.Close();
         }, CancellationToken.None);
     }

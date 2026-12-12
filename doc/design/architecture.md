@@ -29,6 +29,8 @@ related:
 
 Ctrl+K 展开侧栏并聚焦搜索。输入只更新候选，方向键选择，回车或点击后切换工具。Esc 取消时回到先前聚焦的控件。搜索期间保持当前页面实例、编辑内容和会话存档。
 
+首页使用三列启动台。常用工具沿用现有候选，完整分类与侧栏共享同一份菜单。首页搜索按钮和 Ctrl+K 进入同一个侧栏搜索流程。纯色标题栏、面板、选中状态和主按钮从主题资源取色，JSON 编辑器在切换主题时更新语法高亮。
+
 ```text
 MainWindow（主窗口）
 └── MainWindowViewModel
@@ -44,7 +46,7 @@ MainWindow（主窗口）
 - 首页 `OverviewPageView` 展示工具总数、功能分组与亮暗主题等概览信息。
 - Markdown 预览页已实现但菜单未注册：`Markdown.Avalonia` 尚未完成 Avalonia 12 兼容验证，入口临时隐藏（见 README 兼容说明）。
 
-- 应用壳交互原型：[prototype/app/shell-proto](prototype/app/shell-proto/)（Avalonia 最小可运行原型，还原主窗口两行标题、侧栏分组导航与收展交互，仅模拟数据；构建运行见其 README）。
+- [应用壳交互原型](prototype/app/shell-proto/)使用模拟数据展示纯色标题栏、首页工具启动台、侧栏和典型工具页面。
 
 ### 工具页统一布局规范
 

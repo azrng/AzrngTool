@@ -81,7 +81,7 @@
                         Padding="{StaticResource Thickness.8}"
                         behaviors:TextEditorBinding.Text="{Binding Original, Mode=TwoWay}"
                         ShowLineNumbers="True"
-                        SyntaxHighlighting="Json"
+                        behaviors:JsonEditorHighlighting.IsEnabled="True"
                         VerticalScrollBarVisibility="Visible"
                         WordWrap="True">
                         <avaloniaEdit:TextEditor.Options>

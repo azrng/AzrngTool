@@ -35,8 +35,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private static readonly Type[] DefaultCommonToolTypes =
     [
-        typeof(GuidShowPageViewModel),
         typeof(JsonPageViewModel),
+        typeof(GuidShowPageViewModel),
         typeof(UrlEncodePageViewModel)
     ];
 
@@ -60,6 +60,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private List<MenuBar> _allRootMenus = [];
     private List<MenuBar> _allGroupMenus = [];
     private MenuBar? _homeMenu;
+    private MenuBar? _currentSidebarItem;
 
     public MainWindowViewModel(
         IServiceProvider serviceProvider,
@@ -76,13 +77,13 @@ public partial class MainWindowViewModel : ViewModelBase
         BuildToolLookup();
         RootMenuItems = new ObservableCollection<MenuBar>(BuildCommonEntries(string.Empty));
         GroupMenuItems = new ObservableCollection<MenuBar>(_allGroupMenus);
+        HomeGroupRows = _allGroupMenus.Chunk(3).Select(groups => new HomeToolGroupRow(groups)).ToArray();
         foreach (var group in GroupMenuItems)
         {
             group.PropertyChanged += OnGroupPropertyChanged;
         }
 
         AppTitle = "AzrngTools";
-        AppSubtitle = "开发工具集 · 支持分组浏览与搜索";
         TotalToolCount = _allGroupMenus.Sum(group => group.Child?.Count ?? 0);
         CategoryCount = _allGroupMenus.Count;
         ApplyMenuFilter();
@@ -105,6 +106,8 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private ObservableCollection<MenuBar> _groupMenuItems = [];
 
+    public IReadOnlyList<HomeToolGroupRow> HomeGroupRows { get; }
+
     [ObservableProperty]
     private MenuBar? _selectedListItem;
 
@@ -122,12 +125,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public bool ShowSearchResults => !IsSidebarCollapsed && !string.IsNullOrEmpty(_appliedSearch);
     public bool ShowNavigationGroups => !IsSidebarCollapsed && !ShowSearchResults;
+    public bool IsHomeSelected => SelectedListItem?.MenuType == typeof(OverviewPageViewModel);
+    public string SearchPlaceholder => $"搜索 {TotalToolCount} 个工具";
 
     [ObservableProperty]
     private string _appTitle = string.Empty;
-
-    [ObservableProperty]
-    private string _appSubtitle = string.Empty;
 
     [ObservableProperty]
     private string _currentPageTitle = string.Empty;
@@ -150,11 +152,11 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isSidebarCollapsed;
 
-    public GridLength SidebarWidth => IsSidebarCollapsed ? new GridLength(72) : new GridLength(248);
+    public GridLength SidebarWidth => IsSidebarCollapsed ? new GridLength(64) : new GridLength(224);
 
     public string SidebarToggleIconPath => IsSidebarCollapsed
-        ? "M9 5L16 12L9 19"
-        : "M15 5L8 12L15 19";
+        ? "M8 4L14 10L8 16"
+        : "M12 4L6 10L12 16";
 
     private void CreateMenuBars()
     {
@@ -164,6 +166,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "网络与接口",
+                IconPath = "M3 4H17V15H3Z M7 8L9 10L7 12 M11 12H14",
                 Child =
                 [
                     new MenuBar("接口调试", typeof(ApiRequestPageViewModel))
@@ -172,6 +175,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "文档工具",
+                IconPath = "M5 2H12L16 6V18H5Z M12 2V6H16 M8 10H13 M8 13H13",
                 Child =
                 [
                     new MenuBar("PDF管理", typeof(PdfManagementPageViewModel)),
@@ -181,6 +185,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "图片工具",
+                IconPath = "M3 4H17V16H3Z M5 14L9 9L12 12L14 10L17 14 M13 7H14",
                 Child =
                 [
                     new MenuBar("图片无损压缩", typeof(ImageCompressPageViewModel))
@@ -189,9 +194,13 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "生成类工具",
+                IconPath = "M10 2V6 M10 14V18 M2 10H6 M14 10H18 M5 5L7 7 M13 13L15 15 M15 5L13 7 M7 13L5 15",
                 Child =
                 [
-                    new MenuBar("GUID生成器", typeof(GuidShowPageViewModel)),
+                    new MenuBar("GUID生成器", typeof(GuidShowPageViewModel), "生成并复制唯一标识符")
+                    {
+                        IconPath = "M7 3L5 17 M14 3L12 17 M3 8H17 M2 13H16"
+                    },
                     new MenuBar("HASH", typeof(HashPageViewModel)),
                     new MenuBar("HMAC HASH", typeof(HmacHashPageViewModel)),
                     new MenuBar("AES", typeof(AesEncryptPageViewModel)),
@@ -206,11 +215,15 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "编码/解码类工具",
+                IconPath = "M7 5L2 10L7 15 M13 5L18 10L13 15 M11 4L9 16",
                 Child =
                 [
                     new MenuBar("BASE64文本", typeof(Base64EncodePageViewModel)),
                     new MenuBar("Base64转图片", typeof(Base64ToImagePageViewModel)),
-                    new MenuBar("URL编码解码", typeof(UrlEncodePageViewModel)),
+                    new MenuBar("URL编码解码", typeof(UrlEncodePageViewModel), "处理网址中的特殊字符")
+                    {
+                        IconPath = "M8 12L12 8 M6 9L4 11A3 3 0 0 0 8 16L10 14 M10 6L12 4A3 3 0 0 1 16 8L14 10"
+                    },
                     new MenuBar("Unicode编码解码", typeof(UnicodeEncodePageViewModel)),
                     new MenuBar("十六进制转换", typeof(HexEncodePageViewModel)),
                     new MenuBar("繁简体转换", typeof(ChineseConvertPageViewModel)),
@@ -222,10 +235,14 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "格式化类工具",
+                IconPath = "M3 5H17 M3 10H13 M3 15H15",
                 Child =
                 [
                     new MenuBar("文本压缩", typeof(StringPageViewModel)),
-                    new MenuBar("JSON格式化", typeof(JsonPageViewModel)),
+                    new MenuBar("JSON格式化", typeof(JsonPageViewModel), "格式化、压缩和转义 JSON")
+                    {
+                        IconPath = "M7 3H5L4 5V8L2 10L4 12V15L5 17H7 M13 3H15L16 5V8L18 10L16 12V15L15 17H13"
+                    },
                     new MenuBar("SQL操作", typeof(SqlFormatPageViewModel)),
                     new MenuBar("XML转HTML", typeof(XmlToHtmlPageViewModel)),
                     new MenuBar("JSON/YAML/XML/ENV互转", typeof(JsonYamlXmlPageViewModel)),
@@ -238,6 +255,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "其他",
+                IconPath = "M4 10H5 M9 10H10 M14 10H15",
                 Child =
                 [
                     new MenuBar("Unix时间戳", typeof(UnixTimestampPageViewModel)),
@@ -247,6 +265,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new MenuBar
             {
                 Title = "系统设置",
+                IconPath = "M10 2A8 8 0 1 1 10 18A8 8 0 0 1 10 2 M10 9V14 M10 6V7",
                 Child =
                 [
                     // 硬件指纹采集已随 Common.Windows.Core 包移除而停用（体积优化），页面暂时隐藏；
@@ -375,10 +394,27 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnSelectedListItemChanged(MenuBar? value)
     {
         SaveSessionInputs();
+        OnPropertyChanged(nameof(IsHomeSelected));
+        if (_currentSidebarItem is not null)
+        {
+            _currentSidebarItem.IsCurrent = false;
+            _currentSidebarItem = null;
+        }
 
         if (value?.MenuType is null)
         {
             return;
+        }
+
+        _currentSidebarItem = _toolMenuLookup.GetValueOrDefault(GetMenuKey(value));
+        if (_currentSidebarItem is not null)
+        {
+            _currentSidebarItem.IsCurrent = true;
+            var group = GroupMenuItems.FirstOrDefault(group => group.Child.Contains(_currentSidebarItem));
+            if (group is not null)
+            {
+                group.IsExpanded = true;
+            }
         }
 
         if (!_pageCache.TryGetValue(value.MenuType, out var page))
@@ -544,7 +580,8 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             Title = source.Title,
             MenuType = source.MenuType,
-            ToolTip = source.ToolTip
+            ToolTip = source.ToolTip,
+            IconPath = source.IconPath
         };
     }
 

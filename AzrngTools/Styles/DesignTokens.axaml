@@ -8,29 +8,26 @@
 
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="Brush.App.Background">#F4F7FB</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.App.Background">#FFF6F8FC</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Panel.Background">#FFFFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Panel.SubtleBackground">#FFF0F4FA</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Panel.SubtleBackground">#FFF1F4F9</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Panel.HeroBackground">#FFEAF2FF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Panel.Stroke">#FFD8E1EE</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.Primary">#FF162033</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.Secondary">#FF5D6980</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.Tertiary">#FF7D8798</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Panel.Stroke">#FFDFE5EF</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.Primary">#FF172033</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.Secondary">#FF52617A</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.Tertiary">#FF52617A</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Text.OnAccent">#FFFFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Accent.Soft">#FFDCEBFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Accent.Strong">#FF1D4ED8</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Accent.Border">#FFB7D2FF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Nav.SelectedBackground">#FFDCEBFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Nav.HoverBackground">#FFF0F4FA</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Soft">#FFEAF1FF</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Strong">#FF1953CC</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Border">#FFCADBFC</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Nav.SelectedBackground">#FFEAF1FF</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Nav.HoverBackground">#FFECF2FC</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Border.Muted">#FFB8C2D3</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Border.Divider">#14000000</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Border.Danger">#FFE25555</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Surface.Transparent">Transparent</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Overlay.Scrim">#800A1220</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.GlassBackground">#52FFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.GlassBorder">#66FFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.TileBackground">#26FFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.TileBorder">#33FFFFFF</SolidColorBrush>
+
             <SolidColorBrush x:Key="Brush.Close.SubtleForeground">#FF667085</SolidColorBrush>
 
             <SolidColorBrush x:Key="Brush.Success.50">#FFF0FDF4</SolidColorBrush>
@@ -71,32 +68,44 @@
             <BoxShadows x:Key="Shadow.SM">0 1 3 0 #140C1424</BoxShadows>
             <BoxShadows x:Key="Shadow.MD">0 4 16 0 #220C1424</BoxShadows>
             <BoxShadows x:Key="Shadow.LG">0 10 28 0 #280C1424</BoxShadows>
+
+            <SolidColorBrush x:Key="Brush.Code.Property">#FF2753A8</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Code.String">#FF067147</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Code.Number">#FF9F3813</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Code.Literal">#FF7A3697</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Hover">#FF154AB8</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Pressed">#FF123E9F</SolidColorBrush>
+            <StaticResource x:Key="ButtonSolidForeground" ResourceKey="Brush.Text.OnAccent" />
+            <StaticResource x:Key="ButtonSolidPrimaryPressedForeground" ResourceKey="Brush.Text.OnAccent" />
+            <StaticResource x:Key="ButtonSolidPrimaryBackground" ResourceKey="Brush.Accent.Strong" />
+            <StaticResource x:Key="ButtonSolidPrimaryBorderBrush" ResourceKey="Brush.Accent.Strong" />
+            <StaticResource x:Key="ButtonSolidPrimaryPointeroverBackground" ResourceKey="Brush.Accent.Hover" />
+            <StaticResource x:Key="ButtonSolidPrimaryPointeroverBorderBrush" ResourceKey="Brush.Accent.Hover" />
+            <StaticResource x:Key="ButtonSolidPrimaryPressedBackground" ResourceKey="Brush.Accent.Pressed" />
+            <StaticResource x:Key="ButtonSolidPrimaryPressedBorderBrush" ResourceKey="Brush.Accent.Pressed" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="Brush.App.Background">#FF0E1726</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Panel.Background">#FF131D2D</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Panel.SubtleBackground">#FF1A2638</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.App.Background">#FF111720</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Panel.Background">#FF19212D</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Panel.SubtleBackground">#FF1E2937</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Panel.HeroBackground">#FF132743</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Panel.Stroke">#FF253247</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.Primary">#FFF4F7FB</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.Secondary">#FFB2C0D4</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.Tertiary">#FF8A97AB</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Text.OnAccent">#FF08111E</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Accent.Soft">#FF183B72</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Accent.Strong">#FF7FB3FF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Accent.Border">#FF2C5B9B</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Nav.SelectedBackground">#FF183B72</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Nav.HoverBackground">#FF1A2638</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Panel.Stroke">#FF2F3A4C</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.Primary">#FFEDF2FA</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.Secondary">#FFA9B7CD</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.Tertiary">#FFA9B7CD</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Text.OnAccent">#FF0B1728</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Soft">#FF253955</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Strong">#FF94BDFF</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Border">#FF435B80</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Nav.SelectedBackground">#FF253955</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Nav.HoverBackground">#FF253448</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Border.Muted">#FF41516A</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Border.Divider">#26F4F7FB</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Border.Danger">#FFFF6B6B</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Surface.Transparent">Transparent</SolidColorBrush>
             <SolidColorBrush x:Key="Brush.Overlay.Scrim">#A60A1220</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.GlassBackground">#1FFFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.GlassBorder">#33FFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.TileBackground">#14FFFFFF</SolidColorBrush>
-            <SolidColorBrush x:Key="Brush.Hero.TileBorder">#26FFFFFF</SolidColorBrush>
+
             <SolidColorBrush x:Key="Brush.Close.SubtleForeground">#FFB2C0D4</SolidColorBrush>
 
             <SolidColorBrush x:Key="Brush.Success.50">#FF11261B</SolidColorBrush>
@@ -137,6 +146,21 @@
             <BoxShadows x:Key="Shadow.SM">0 1 4 0 #52000000</BoxShadows>
             <BoxShadows x:Key="Shadow.MD">0 6 18 0 #66000000</BoxShadows>
             <BoxShadows x:Key="Shadow.LG">0 14 36 0 #7A000000</BoxShadows>
+
+            <SolidColorBrush x:Key="Brush.Code.Property">#FF9AB9FC</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Code.String">#FF89DAB7</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Code.Number">#FFF5B183</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Code.Literal">#FFD9B7FA</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Hover">#FFABCAFF</SolidColorBrush>
+            <SolidColorBrush x:Key="Brush.Accent.Pressed">#FF79A7F0</SolidColorBrush>
+            <StaticResource x:Key="ButtonSolidForeground" ResourceKey="Brush.Text.OnAccent" />
+            <StaticResource x:Key="ButtonSolidPrimaryPressedForeground" ResourceKey="Brush.Text.OnAccent" />
+            <StaticResource x:Key="ButtonSolidPrimaryBackground" ResourceKey="Brush.Accent.Strong" />
+            <StaticResource x:Key="ButtonSolidPrimaryBorderBrush" ResourceKey="Brush.Accent.Strong" />
+            <StaticResource x:Key="ButtonSolidPrimaryPointeroverBackground" ResourceKey="Brush.Accent.Hover" />
+            <StaticResource x:Key="ButtonSolidPrimaryPointeroverBorderBrush" ResourceKey="Brush.Accent.Hover" />
+            <StaticResource x:Key="ButtonSolidPrimaryPressedBackground" ResourceKey="Brush.Accent.Pressed" />
+            <StaticResource x:Key="ButtonSolidPrimaryPressedBorderBrush" ResourceKey="Brush.Accent.Pressed" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -159,7 +183,6 @@
     <x:Double x:Key="FontSize.Title.Sm">18</x:Double>
     <x:Double x:Key="FontSize.Title.Md">20</x:Double>
     <x:Double x:Key="FontSize.Title.Lg">22</x:Double>
-    <x:Double x:Key="FontSize.Hero">28</x:Double>
 
     <x:Double x:Key="Layout.MainWindow.Width">1360</x:Double>
     <x:Double x:Key="Layout.MainWindow.Height">860</x:Double>
@@ -172,9 +195,8 @@
     <x:Double x:Key="Layout.Avatar.Md">120</x:Double>
     <x:Double x:Key="Layout.Badge.Bar">72</x:Double>
     <x:Double x:Key="Layout.Badge.BarHeight">4</x:Double>
-    <GridLength x:Key="Layout.Shell.SidebarWidth">248</GridLength>
+
     <x:Double x:Key="Layout.Shell.ContentMaxWidth">1024</x:Double>
-    <x:Double x:Key="Layout.Dashboard.HeroMinHeight">96</x:Double>
 
     <Thickness x:Key="Thickness.4">4</Thickness>
     <Thickness x:Key="Thickness.8">8</Thickness>
@@ -222,16 +244,29 @@
     <CornerRadius x:Key="Radius.Xl">10</CornerRadius>
     <CornerRadius x:Key="Radius.Xxl">15</CornerRadius>
     <CornerRadius x:Key="Radius.Display">18</CornerRadius>
-    <CornerRadius x:Key="Radius.Hero">20</CornerRadius>
 
     <FontFamily x:Key="FontFamily.App">avares://Avalonia.Fonts.Inter#Inter</FontFamily>
 
     <SolidColorBrush x:Key="Brush.Brand.ExcelBackground">#FF1F8F45</SolidColorBrush>
     <SolidColorBrush x:Key="Brush.Brand.ExcelBorder">#FF187238</SolidColorBrush>
 
-    <!-- 首页 Hero：藏蓝渐变与反白文字（明暗主题共用同一取值，见 design-system.yaml layout.shell.hero） -->
-    <Color x:Key="Color.Hero.GradientStart">#FF122554</Color>
-    <Color x:Key="Color.Hero.GradientEnd">#FF1A387F</Color>
-    <SolidColorBrush x:Key="Brush.Hero.TextPrimary">#FFFFFFFF</SolidColorBrush>
-    <SolidColorBrush x:Key="Brush.Hero.TextSecondary">#CCFFFFFF</SolidColorBrush>
+
+    <!-- 应用壳与首页的紧凑尺寸。 -->
+    <GridLength x:Key="Layout.Shell.TitleBarRow">44</GridLength>
+    <x:Double x:Key="Size.Brand">28</x:Double>
+    <x:Double x:Key="Size.IconPlate">38</x:Double>
+    <x:Double x:Key="Size.Action">36</x:Double>
+    <x:Double x:Key="Size.ToolRow">30</x:Double>
+    <x:Double x:Key="Size.QuickTool">72</x:Double>
+    <x:Double x:Key="Font.Size.Small">12</x:Double>
+    <x:Double x:Key="Font.Size.Section">16</x:Double>
+    <x:Double x:Key="Font.Size.Heading">32</x:Double>
+    <Thickness x:Key="Pad.Brand">16,0,0,0</Thickness>
+    <Thickness x:Key="Pad.Keyboard">6,2</Thickness>
+    <Thickness x:Key="Pad.ToolRow">8,4</Thickness>
+    <Thickness x:Key="Pad.InsetNav">8,0,0,0</Thickness>
+    <Thickness x:Key="Pad.CardGap">0,0,12,0</Thickness>
+    <Thickness x:Key="Pad.Workspace">28,24,16,24</Thickness>
+    <CornerRadius x:Key="Radius.ShellCard">12</CornerRadius>
+    <FontFamily x:Key="FontFamily.Code">Cascadia Mono, Consolas, monospace</FontFamily>
 </ResourceDictionary>

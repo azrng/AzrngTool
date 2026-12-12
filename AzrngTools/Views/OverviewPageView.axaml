@@ -1,87 +1,93 @@
-<UserControl
-    x:Class="AzrngTools.Views.OverviewPageView"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="clr-namespace:AzrngTools.Models"
-    xmlns:vm="clr-namespace:AzrngTools.ViewModels"
-    xmlns:conv="clr-namespace:AzrngTools.Converters"
-    d:DesignHeight="760"
-    d:DesignWidth="1100"
-    x:DataType="vm:OverviewPageViewModel"
-    mc:Ignorable="d">
+<UserControl x:Class="AzrngTools.Views.OverviewPageView"
+             x:DataType="vm:OverviewPageViewModel"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:vm="using:AzrngTools.ViewModels"
+             xmlns:models="using:AzrngTools.Models"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
     <UserControl.Resources>
-        <conv:FirstCharConverter x:Key="FirstCharConverter" />
-    </UserControl.Resources>
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid Margin="{StaticResource Thickness.15}" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Space.12}">
-            <!-- Hero：藏蓝渐变反白面板，左侧主张右侧行内统计（不再单设统计卡行） -->
-            <Border Grid.Row="0" Classes="dashboard-hero">
-                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                    <StackPanel Grid.Column="0" Spacing="{StaticResource Space.6}" VerticalAlignment="Center">
-                        <TextBlock Classes="hero-title" Text="打开即用的本地工具箱" />
-                        <TextBlock Classes="hero-copy" Text="生成 · 加密 · 编码解码 · 格式化 · 文档处理，全部本地完成，数据不出本机" />
+        <ItemsPanelTemplate x:Key="ThreeColumns">
+            <UniformGrid Columns="3" />
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="HomeCategory" x:DataType="models:MenuBar">
+            <Border Classes="shell-card" Margin="{StaticResource Pad.CardGap}">
+                <StackPanel Spacing="{StaticResource Space.6}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}" Margin="{StaticResource Pad.ToolRow}">
+                        <PathIcon Classes="tool-icon shell-glyph" Data="{Binding IconPath}" />
+                        <TextBlock Classes="shell-tool-name" VerticalAlignment="Center" Text="{Binding Title}" />
                     </StackPanel>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Space.20}" VerticalAlignment="Center">
-                        <StackPanel Spacing="{StaticResource Space.2}">
-                            <TextBlock Classes="hero-stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TotalToolCount}" />
-                            <TextBlock Classes="hero-stat-label" Text="可用工具" />
-                        </StackPanel>
-                        <Border Classes="hero-stat-divider" />
-                        <StackPanel Spacing="{StaticResource Space.2}">
-                            <TextBlock Classes="hero-stat-value" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CategoryCount}" />
-                            <TextBlock Classes="hero-stat-label" Text="功能分组" />
-                        </StackPanel>
-                        <Border Classes="hero-stat-divider" />
-                        <StackPanel Spacing="{StaticResource Space.2}">
-                            <TextBlock Classes="hero-stat-value" Text="100%" />
-                            <TextBlock Classes="hero-stat-label" Text="本地运行" />
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
+                    <ItemsControl ItemsSource="{Binding Child}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:MenuBar">
+                                <Button Classes="shell-tool-row"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectMenuCommand}"
+                                        CommandParameter="{Binding}">
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </Border>
+        </DataTemplate>
+    </UserControl.Resources>
 
-            <!-- 启动台：4 列等宽工具卡片矩阵直接铺在内容区，不再包外层卡片；
-                 点击经 SelectMenuCommand 触发与侧栏一致的导航链路（含页面缓存与页头更新） -->
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).GroupMenuItems}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:MenuBar">
-                        <StackPanel Margin="{StaticResource Thickness.Bottom.16}">
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}" Margin="{StaticResource Thickness.Bottom.10}">
-                                <TextBlock Classes="launcher-group-title" Text="{Binding Title}" VerticalAlignment="Center" />
-                                <Border Classes="badge-pill compact">
-                                    <TextBlock Classes="badge-text" Text="{Binding Child.Count}" />
-                                </Border>
-                            </StackPanel>
-                            <ItemsControl ItemsSource="{Binding Child}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="4" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="models:MenuBar">
-                                        <Button
-                                            Classes="tool-entry-card"
-                                            Margin="{StaticResource Thickness.0.0.8.8}"
-                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectMenuCommand}"
-                                            CommandParameter="{Binding}">
-                                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.10}">
-                                                <Border Classes="tool-entry-glyph">
-                                                    <TextBlock Text="{Binding Title, Converter={StaticResource FirstCharConverter}}" />
-                                                </Border>
-                                                <TextBlock Classes="tool-entry-name" Text="{Binding Title}" />
-                                            </StackPanel>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </Grid>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{StaticResource Pad.Workspace}" Spacing="{StaticResource Space.24}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.12}">
+                <TextBlock Classes="shell-heading" Text="工具箱" />
+                <Button x:Name="HomeSearchButton" Grid.Column="1" Classes="shell-action" Click="OnSearchButtonClick"
+                        VerticalAlignment="Center" AutomationProperties.Name="搜索工具">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}">
+                        <TextBlock Text="搜索工具" VerticalAlignment="Center" />
+                        <Border Classes="shell-shortcut">
+                            <TextBlock Classes="shell-shortcut-text" Text="Ctrl K" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <StackPanel Spacing="{StaticResource Space.20}">
+                <StackPanel Spacing="{StaticResource Space.8}">
+                    <TextBlock Classes="shell-section" Text="常用工具" />
+                    <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RootMenuItems}" ItemsPanel="{StaticResource ThreeColumns}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:MenuBar">
+                                <Button Classes="shell-action shell-quick" Margin="{StaticResource Pad.CardGap}"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectMenuCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space.12}">
+                                        <Border Classes="shell-icon-plate" VerticalAlignment="Center">
+                                            <PathIcon Classes="tool-icon shell-glyph" Data="{Binding IconPath}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource Space.4}">
+                                            <TextBlock Classes="shell-tool-name" Text="{Binding Title}" />
+                                            <TextBlock Classes="shell-secondary" Text="{Binding ToolTip}" />
+                                        </StackPanel>
+                                        <PathIcon Grid.Column="2" Classes="tool-icon shell-glyph" Data="M6 14L14 6 M8 6H14V12" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource Space.8}">
+                    <TextBlock Classes="shell-section" Text="全部工具" />
+                    <ItemsControl ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HomeGroupRows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="{StaticResource Space.12}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:HomeToolGroupRow">
+                                <ItemsControl ItemsSource="{Binding Groups}" ItemsPanel="{StaticResource ThreeColumns}"
+                                              ItemTemplate="{StaticResource HomeCategory}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

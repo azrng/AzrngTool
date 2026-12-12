@@ -1,222 +1,102 @@
-<!-- UrsaWindow 的标题栏是悬浮层不占布局，内容需通过 Padding 自行避让；
-     顶部 52 为标题栏高度，定义在 Styles/WindowDecorations.axaml 的 DefaultTitleBarHeight -->
 <u:UrsaWindow
-    Icon="/Assets/logo.ico"
-    Height="{StaticResource Layout.MainWindow.Height}"
-    MinHeight="{StaticResource Layout.MainWindow.MinHeight}"
-    MinWidth="{StaticResource Layout.MainWindow.MinWidth}"
-    Width="{StaticResource Layout.MainWindow.Width}"
-    WindowStartupLocation="CenterScreen"
-    Title="AzrngTools"
-    IsFullScreenButtonVisible="False"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
-    mc:Ignorable="d"
     x:Class="AzrngTools.Views.MainWindow"
     x:DataType="vm:MainWindowViewModel"
-    x:Name="RootWindow"
     xmlns="https://github.com/avaloniaui"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:u="https://irihi.tech/ursa"
     xmlns:vm="using:AzrngTools.ViewModels"
     xmlns:models="using:AzrngTools.Models"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Icon="/Assets/logo.ico"
+    Title="AzrngTools"
+    Height="{StaticResource Layout.MainWindow.Height}"
+    Width="{StaticResource Layout.MainWindow.Width}"
+    MinHeight="{StaticResource Layout.MainWindow.MinHeight}"
+    MinWidth="{StaticResource Layout.MainWindow.MinWidth}"
+    WindowStartupLocation="CenterScreen"
+    IsFullScreenButtonVisible="False">
 
-    <!-- 标题栏配色：Semi 默认标题栏为透明且其资源无法从应用侧覆盖，故用独立键名自绘
-         标题底条与分隔线（第 0/1 行），拖拽与窗口按钮仍由 Ursa 悬浮标题栏负责，随明暗主题切换 -->
-    <u:UrsaWindow.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <LinearGradientBrush x:Key="TitleBar.StripGradient" StartPoint="0%,0%" EndPoint="0%,100%">
-                        <GradientStop Color="#DCEBFF" Offset="0" />
-                        <GradientStop Color="#F7F8FA" Offset="1" />
-                    </LinearGradientBrush>
-                    <SolidColorBrush x:Key="TitleBar.Strip">#F7F8FA</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBar.Separator">#E5E7EB</SolidColorBrush>
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <LinearGradientBrush x:Key="TitleBar.StripGradient" StartPoint="0%,0%" EndPoint="0%,100%">
-                        <GradientStop Color="#1F2B45" Offset="0" />
-                        <GradientStop Color="#1C1C1F" Offset="1" />
-                    </LinearGradientBrush>
-                    <SolidColorBrush x:Key="TitleBar.Strip">#1C1C1F</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBar.Separator">#333338</SolidColorBrush>
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Default">
-                    <LinearGradientBrush x:Key="TitleBar.StripGradient" StartPoint="0%,0%" EndPoint="0%,100%">
-                        <GradientStop Color="#DCEBFF" Offset="0" />
-                        <GradientStop Color="#F7F8FA" Offset="1" />
-                    </LinearGradientBrush>
-                    <SolidColorBrush x:Key="TitleBar.Strip">#F7F8FA</SolidColorBrush>
-                    <SolidColorBrush x:Key="TitleBar.Separator">#E5E7EB</SolidColorBrush>
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
-        </ResourceDictionary>
-    </u:UrsaWindow.Resources>
-
-    <!-- 标题栏由 UrsaWindow 托管装饰提供：拖动、双击最大化、最小化/最大化/关闭按钮均由库渲染；
-         IsFullScreenButtonVisible 固定关闭以保持原有 三键 布局。
-         标题区恢复旧版两行结构：标题 + 副标题 -->
     <u:UrsaWindow.TitleBarContent>
-        <StackPanel Margin="56,6,0,0"
-            VerticalAlignment="Center"
-            Spacing="{StaticResource Space.2}"
-            IsHitTestVisible="False">
-            <TextBlock Classes="app-title" Text="{Binding AppTitle}" />
-            <TextBlock Classes="app-subtitle" Text="{Binding AppSubtitle}" />
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}"
+                    Margin="{StaticResource Pad.Brand}" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Border Classes="shell-brand">
+                <TextBlock Classes="shell-brand-text" Text="AZ" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Classes="shell-section" Text="{Binding AppTitle}" VerticalAlignment="Center" />
         </StackPanel>
     </u:UrsaWindow.TitleBarContent>
-
-    <!-- Mode=Indicator 从实际主题变体同步（实际变体永不为 Default），
-         避免初始请求变体为 Default 时非三态按钮首次点击抛出异常 -->
     <u:UrsaWindow.RightContent>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="{StaticResource Space.12}">
-            <!-- 标语胶囊：淡蓝底 + 品牌描边，弱化成装饰徽章 -->
-            <Border
-                Classes="motto-pill"
-                VerticalAlignment="Center"
-                IsHitTestVisible="False">
-                <TextBlock
-                    Classes="titlebar-motto"
-                    Text="放下个人素质，享受缺德人生" />
-            </Border>
-            <u:ThemeToggleButton
-                Mode="Indicator"
-                IsThreeState="False" />
-        </StackPanel>
+        <u:ThemeToggleButton Mode="Indicator" IsThreeState="False" AutomationProperties.Name="切换浅色和深色主题" />
     </u:UrsaWindow.RightContent>
 
-    <!-- 标题底条(52px，淡蓝→白渐变) + 分隔线 + 内容区；
-         Ursa 标题栏文字与窗口按钮悬浮其上，拖拽热区不受影响。
-         左侧品牌竖条锚定标题视觉起点（视觉规范见 design-system.yaml layout.shell.title_bar） -->
-    <Grid RowDefinitions="52,1,*">
-        <Border Background="{DynamicResource TitleBar.StripGradient}" />
-        <!-- 品牌竖条：宽 3、高 36，垂直居中于标题栏 -->
-        <Border
-            Grid.Row="0"
-            Width="3"
-            Height="36"
-            Margin="12,0,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Center"
-            CornerRadius="2"
-            Background="{DynamicResource Brush.Accent.Strong}" />
-        <Border
-            Grid.Row="1"
-            Background="{DynamicResource TitleBar.Separator}" />
-        <Grid Grid.Row="2" Margin="{StaticResource Thickness.12}" ColumnSpacing="{StaticResource Space.12}">
+    <!-- 前两行是悬浮标题栏的底色和分隔线，拖动与窗口控制仍由 Ursa 提供。 -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{StaticResource Layout.Shell.TitleBarRow}" />
+            <RowDefinition Height="1" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Background="{DynamicResource Brush.Panel.Background}" />
+        <Border Grid.Row="1" Background="{DynamicResource Brush.Panel.Stroke}" />
+        <Grid Grid.Row="2" Background="{DynamicResource Brush.App.Background}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{Binding SidebarWidth}" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <Border Classes="shell-sidebar">
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="{StaticResource Space.12}">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.8}">
-                        <TextBox
-                            x:Name="SidebarSearchBox"
-                            Classes="clearButton"
-                            Text="{Binding SearchKeyword}"
-                            IsVisible="{Binding !IsSidebarCollapsed}"
-                            PlaceholderText="搜索工具 / 分组..." />
-                        <Button
-                            Grid.Column="1"
-                            Classes="iconButton"
-                            Command="{Binding ToggleSidebarCommand}"
-                            HorizontalAlignment="Right"
-                            ToolTip.Tip="切换侧栏">
-                            <PathIcon Classes="tool-icon"
-                                Data="{Binding SidebarToggleIconPath}"
-                                Height="{StaticResource Layout.Icon.Sm}"
-                                Width="{StaticResource Layout.Icon.Sm}" />
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource Space.12}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.8}">
+                        <TextBox x:Name="SidebarSearchBox" Classes="clearButton"
+                                 Text="{Binding SearchKeyword}" PlaceholderText="{Binding SearchPlaceholder}"
+                                 IsVisible="{Binding !IsSidebarCollapsed}" AutomationProperties.Name="搜索工具" />
+                        <Button Grid.Column="1" Classes="shell-action" Command="{Binding ToggleSidebarCommand}"
+                                ToolTip.Tip="切换侧栏" AutomationProperties.Name="切换侧栏">
+                            <PathIcon Classes="tool-icon shell-glyph" Data="{Binding SidebarToggleIconPath}" />
                         </Button>
                     </Grid>
 
-                    <!-- 侧栏收起时隐藏统计与分组导航，只保留切换按钮与首页，避免出现孤箭头和竖排文字 -->
-                    <Border
-                        Grid.Row="1"
-                        Classes="tool-card-soft sidebar-stats"
-                        IsVisible="{Binding !IsSidebarCollapsed}">
-                        <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="{StaticResource Space.10}">
-                            <Button
-                                Grid.Column="0"
-                                Classes="Tertiary"
-                                Command="{Binding GoHomeCommand}"
-                                Padding="{StaticResource Thickness.12}"
-                                Theme="{DynamicResource BorderlessButton}"
-                                ToolTip.Tip="首页">
-                                <PathIcon Classes="tool-icon"
-                                    Data="M10 20V14H14V20H19V12H22L12 3L2 12H5V20H10Z"
-                                    Foreground="{DynamicResource Brush.Accent.Strong}"
-                                    Height="{StaticResource Layout.Icon.Sm}"
-                                    Width="{StaticResource Layout.Icon.Sm}" />
-                            </Button>
-                            <StackPanel Grid.Column="1" IsVisible="{Binding !IsSidebarCollapsed}" Spacing="{StaticResource Space.2}">
-                                <TextBlock Classes="metric-label" Text="总工具" />
-                                <TextBlock Classes="metric-value compact" Text="{Binding TotalToolCount}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" IsVisible="{Binding !IsSidebarCollapsed}" Spacing="{StaticResource Space.2}">
-                                <TextBlock Classes="metric-label" Text="分类" />
-                                <TextBlock Classes="metric-value compact" Text="{Binding CategoryCount}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
+                    <Button Grid.Row="1" Classes="shell-tool-row" Classes.current="{Binding IsHomeSelected}"
+                            Command="{Binding GoHomeCommand}" ToolTip.Tip="首页" AutomationProperties.Name="首页">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}">
+                            <PathIcon Classes="tool-icon shell-glyph" Data="M2 9L10 3L18 9 M5 8V17H15V8 M8 17V12H12V17" />
+                            <TextBlock Text="首页" VerticalAlignment="Center" IsVisible="{Binding !IsSidebarCollapsed}" />
+                        </StackPanel>
+                    </Button>
 
-                    <TextBlock
-                        Grid.Row="4"
-                        Classes="sidebar-section-caption"
-                        IsVisible="{Binding !IsSidebarCollapsed}"
-                        Text="{Binding SearchSummary}" />
-
-                    <ListBox x:Name="SearchResultsList" Grid.Row="5" Classes="shell-nav"
-                             IsVisible="{Binding ShowSearchResults}" ItemsSource="{Binding SearchResults}"
-                             SelectedIndex="{Binding CandidateIndex, Mode=TwoWay}"
-                             AutomationProperties.Name="匹配的工具" Tapped="OnSearchResultTapped">
+                    <TextBlock Grid.Row="2" Classes="shell-secondary"
+                               IsVisible="{Binding ShowSearchResults}" Text="{Binding SearchSummary}" />
+                    <ListBox x:Name="SearchResultsList" Grid.Row="3" Classes="shell-nav" IsVisible="{Binding ShowSearchResults}"
+                             ItemsSource="{Binding SearchResults}" SelectedIndex="{Binding CandidateIndex, Mode=TwoWay}"
+                             Tapped="OnSearchResultTapped" AutomationProperties.Name="匹配的工具">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="models:MenuBar">
-                                <TextBlock Classes="nav-item-text" Text="{Binding Title}" />
+                                <TextBlock Text="{Binding Title}" />
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <ScrollViewer Grid.Row="5" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowNavigationGroups}">
+
+                    <ScrollViewer Grid.Row="3" IsVisible="{Binding ShowNavigationGroups}" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding GroupMenuItems}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                <DataTemplate x:DataType="models:MenuBar">
+                                    <Expander Classes="nav-group" IsExpanded="{Binding IsExpanded, Mode=TwoWay}" HorizontalAlignment="Stretch">
                                         <Expander.Header>
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.8}">
-                                                <TextBlock
-                                                    Classes="nav-group-title"
-                                                    IsVisible="{Binding #RootWindow.DataContext.IsSidebarCollapsed, Converter={x:Static BoolConverters.Not}}"
-                                                    Text="{Binding Title}"
-                                                    VerticalAlignment="Center" />
-                                                <Border
-                                                    Grid.Column="1"
-                                                    Classes="badge-pill compact"
-                                                    IsVisible="{Binding #RootWindow.DataContext.IsSidebarCollapsed, Converter={x:Static BoolConverters.Not}}"
-                                                    VerticalAlignment="Center">
-                                                    <TextBlock Classes="badge-text" Text="{Binding Child.Count}" />
-                                                </Border>
-                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}">
+                                                <PathIcon Classes="tool-icon shell-glyph" Data="{Binding IconPath}" />
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Expander.Header>
-                                        <ListBox
-                                            Classes="shell-nav"
-                                            ItemsSource="{Binding Child}"
-                                            SelectionChanged="OnGroupListBoxSelectionChanged">
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Grid ColumnDefinitions="*">
-                                                        <TextBlock
-                                                            Classes="nav-item-text"
-                                                            IsVisible="{Binding #RootWindow.DataContext.IsSidebarCollapsed, Converter={x:Static BoolConverters.Not}}"
-                                                            Text="{Binding Title}"
-                                                            VerticalAlignment="Center" />
-                                                    </Grid>
+                                        <ItemsControl ItemsSource="{Binding Child}" Margin="{StaticResource Pad.InsetNav}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:MenuBar">
+                                                    <Button Classes="shell-tool-row" Classes.current="{Binding IsCurrent}"
+                                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectMenuCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                                    </Button>
                                                 </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </Expander>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -225,18 +105,9 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Column="1">
-                <Border Classes="shell-panel">
-                    <!-- 内容宿主不再包 ScrollViewer：页面自管滚动，根级 * 行才能拿到确定高度撑满视口；
-                         长内容页面一律在自身卡片/编辑器内部滚动 -->
-                    <!-- 使用 ContentControl 而非 TransitioningContentControl：
-                         页面 View 已按实例缓存复用，过渡动画会在新旧页面交叠期间双份渲染并与复用的
-                         View 产生父子冲突，同时也是切换卡顿来源之一 -->
-                    <ContentControl x:Name="PageHost" Focusable="True" Content="{Binding CurrentPage}"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Stretch" />
-                </Border>
-            </Grid>
+            <!-- 页面自管滚动，内容宿主为编辑器和表单保留确定的视口高度。 -->
+            <ContentControl x:Name="PageHost" Grid.Column="1" Focusable="True" Content="{Binding CurrentPage}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Grid>
-        </Grid>
+    </Grid>
 </u:UrsaWindow>

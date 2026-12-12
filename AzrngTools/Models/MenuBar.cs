@@ -31,6 +31,9 @@ public partial class MenuBar : ObservableObject
     /// </summary>
     public string ToolTip { get; set; } = string.Empty;
 
+    /// <summary>侧栏和首页入口使用的线形图标路径。</summary>
+    public string IconPath { get; set; } = "M4 4H16V16H4Z M7 8H13 M7 12H13";
+
     /// <summary>
     /// 子项
     /// </summary>
@@ -38,4 +41,10 @@ public partial class MenuBar : ObservableObject
 
     [ObservableProperty]
     private bool _isExpanded;
+
+    [ObservableProperty]
+    private bool _isCurrent;
 }
+
+/// <summary>首页工具分类的一行。</summary>
+public sealed record HomeToolGroupRow(IReadOnlyList<MenuBar> Groups);

@@ -6,13 +6,13 @@
     <!-- UrsaWindow 窗口装饰主题覆写（同键遮蔽 Ursa.Themes.Semi 2.2.0 的
          KEY_URSAWINDOW_DRAWN_DECORATIONS，模板与样式整段拷贝自该版本源码）。
          与上游的差异仅两处：
-         1) DefaultTitleBarHeight 32→52：标题栏放两行标题（标题+副标题）；
+         1) DefaultTitleBarHeight 32→44：与应用壳单行标题的内容底条对齐；
          2) 右上窗口按钮组 PART_OverlayPanel 增加右边距 8px：关闭按钮不贴窗口右缘。
          升级 Ursa 时需比对本文件与上游模板的差异。模板内的 CaptionButton 与
          Window*Glyph 改用 DynamicResource 解析（上游为 StaticResource，本字典
          解析不到 Ursa 主题内部资源，DynamicResource 走运行期全局查找）。 -->
     <ControlTheme x:Key="{x:Static u:UrsaWindow.KEY_URSAWINDOW_DRAWN_DECORATIONS}" TargetType="WindowDrawnDecorations">
-        <Setter Property="DefaultTitleBarHeight" Value="52" />
+        <Setter Property="DefaultTitleBarHeight" Value="44" />
         <Setter Property="DefaultFrameThickness" Value="4" />
         <!-- <Setter Property="DefaultShadowThickness" Value="8" /> -->
         <Setter Property="Template">

@@ -4,7 +4,7 @@
 
 meta:
   name: "Avalonia 桌面端设计系统"
-  version: "3.2.0"
+  version: "3.3.0"
   status: "启用中"
   platform: "Desktop"
   owners:
@@ -67,9 +67,19 @@ tokens:
       900: "#122554"
     accent:
       # 当前实现采用的品牌语义色（Styles/DesignTokens.axaml，ThemeDictionaries 分主题：浅色 / 暗色）
-      strong: "#1D4ED8 / #7FB3FF"
-      soft: "#DCEBFF / #183B72"
-      border: "#B7D2FF / #2C5B9B"
+      strong: "#1953CC / #94BDFF"
+      soft: "#EAF1FF / #253955"
+      border: "#CADBFC / #435B80"
+      on_accent: "#FFFFFF / #0B1728"
+    surface:
+      workspace: "#F6F8FC / #111720"
+      panel: "#FFFFFF / #19212D"
+      nested_panel: "#F1F4F9 / #1E2937"
+    editor:
+      json_property: "#2753A8 / #9AB9FC"
+      json_string: "#067147 / #89DAB7"
+      json_number: "#9F3813 / #F5B183"
+      json_literal: "#7A3697 / #D9B7FA"
     neutral:
       0: "#FFFFFF"
       50: "#F8FAFC"
@@ -231,21 +241,19 @@ layout:
   shell:
     app_min_width: 1280
     app_min_height: 800
-    top_bar_height: 52
-    side_nav_width_expanded: 248
-    side_nav_width_collapsed: 72
-    content_padding: "12（壳层内容区 Thickness.12）；页面卡片内边距 15（Thickness.15）"
+    top_bar_height: 44
+    side_nav_width_expanded: 224
+    side_nav_width_collapsed: 64
+    content_padding: "工具页按已有内容视口设置边距。首页内边距为 28,24,16,24"
     title_bar:
-      status: "已定制（2026-10-18 原型确认，原型见 doc/design/prototype/app/shell-proto/）"
-      strip_gradient: "纵向渐变：明 #DCEBFF → #F7F8FA；暗 #1F2B45 → #1C1C1F（键 TitleBar.StripGradient，ThemeDictionaries 分主题定义）"
-      accent_bar: "3×36 圆角 2，Brush.Accent.Strong，垂直居中，左边距 12"
-      title_inset: "标题文字左距 56（竖条 12 + 间距）"
-      motto_pill: "标语胶囊：底 Brush.Accent.Soft、描边 Brush.Accent.Border、圆角 999、Padding 12,3；文字 12px SemiBold Brush.Accent.Strong"
-    hero:
-      status: "已改版（2026-11-26）：藏蓝渐变反白面板 + 行内统计；原浅蓝 Hero 底、三张统计白卡、眉题与技术栈徽章撤除"
-      gradient: "对角渐变（0%,0% → 100%,100%）：Color.Hero.GradientStart #122554 → Color.Hero.GradientEnd #1A387F，明暗主题共用"
-      text: "标题与统计数值 Brush.Hero.TextPrimary 反白；辅助文案与统计标签 Brush.Hero.TextSecondary #CCFFFFFF"
-      stats: "行内三组统计（可用工具 / 功能分组 / 100% 本地运行），数值 22px Consolas 加粗，组分隔用 Brush.Hero.TileBorder 细线"
+      status: "已定制（2026-12-12 纯色原型确认）"
+      strip: "Brush.Panel.Background 纯色底条，44 像素，与 Ursa 装饰标题栏对齐"
+      brand: "28 像素 AZ 字标与单行名称，右侧保留主题开关"
+    launcher:
+      heading: "工具箱标题和快捷搜索"
+      common_tools: "三张常用工具卡复用已有常用入口"
+      groups: "完整工具分类每行最多三组，与侧栏共用菜单"
+      selection: "当前工具和搜索候选使用左侧强调色标记"
   page:
     section_gap: 24
     card_gap: 16

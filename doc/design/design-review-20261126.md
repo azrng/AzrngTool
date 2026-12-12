@@ -81,3 +81,5 @@
 本次已接入的侧栏搜索保留首页全部工具卡。上下键只高亮候选，回车或点击打开，Esc 取消并归还快捷键触发前的焦点。主题配色和布局调整列为后续建议。Windows 高对比度模式、多显示器缩放与原生保存对话框需另做实机验证。
 
 实现位置见 [主题资源](../../AzrngTools/Styles/DesignTokens.axaml)、[全局样式](../../AzrngTools/Styles/Global.axaml)、[JSON 编辑器](../../AzrngTools/Views/Format/JsonPageView.axaml)、[PDF 操作按钮](../../AzrngTools/Views/Pdf/PdfManagementPageView.axaml)、[首页布局](../../AzrngTools/Views/OverviewPageView.axaml)和[翻译服务](../../AzrngTools/Services/TranslationService.cs)。
+
+用户确认纯色版后，正式项目采用三列分类主页、单行标题栏与侧栏当前项标记。共用的实心主按钮改用主题强调色和对应前景，JSON 格式化、JWT 解码和文本压缩共用随主题切换的高亮规则。[设计系统](../../design-system.yaml) · [通过确认的应用壳原型](prototype/app/shell-proto/README.md)

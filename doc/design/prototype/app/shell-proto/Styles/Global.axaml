@@ -1,132 +1,212 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 原型全局样式：从主工程 Styles/Global.axaml 摘取应用壳相关样式 -->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ControlTheme x:Key="PreviewButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="Center" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
 
-    <Style Selector="Window">
+    <Style Selector=":is(Window)">
         <Setter Property="Background" Value="{DynamicResource Brush.App.Background}" />
-        <Setter Property="FontFamily" Value="{StaticResource FontFamily.App}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontFamily.App}" />
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.Body}" />
     </Style>
 
-    <Style Selector="Border.shell-panel">
+    <Style Selector="Border.sidebar">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Padding" Value="{StaticResource Pad.12}" />
+    </Style>
+
+    <Style Selector="Border.card">
         <Setter Property="Background" Value="{DynamicResource Brush.Panel.Background}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource Radius.Xl}" />
-        <Setter Property="Padding" Value="{StaticResource Thickness.12}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.12}" />
     </Style>
 
-    <Style Selector="Border.shell-sidebar">
+    <Style Selector="Border.workbench-card">
+        <Setter Property="Padding" Value="{StaticResource Pad.20}" />
+    </Style>
+
+    <Style Selector="Border.icon-plate">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+        <Setter Property="Height" Value="{StaticResource Size.IconPlate}" />
+        <Setter Property="Width" Value="{StaticResource Size.IconPlate}" />
+    </Style>
+
+    <Style Selector="Border.brand">
+        <Setter Property="Height" Value="{StaticResource Size.Brand}" />
+        <Setter Property="Width" Value="{StaticResource Size.Brand}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    </Style>
+
+    <Style Selector="Border.shortcut">
         <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource Radius.Xl}" />
-        <Setter Property="Padding" Value="{StaticResource Thickness.12}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.Keyboard}" />
     </Style>
 
-    <Style Selector="Border.tool-card-soft">
-        <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
-        <Setter Property="Padding" Value="{StaticResource Thickness.12}" />
-    </Style>
-
-    <Style Selector="Border.badge-pill">
-        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="Padding" Value="{StaticResource Thickness.10.4}" />
-    </Style>
-
-    <Style Selector="Border.badge-pill.compact">
-        <Setter Property="Padding" Value="{StaticResource Thickness.12.4}" />
-    </Style>
-
-    <Style Selector="TextBlock.app-title">
-        <Setter Property="FontSize" Value="{StaticResource FontSize.Title.Md}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
-    <Style Selector="TextBlock.app-subtitle">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
-    </Style>
-
-    <Style Selector="TextBlock.titlebar-motto">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="TextBlock.brand-text">
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Strong}" />
     </Style>
 
-    <Style Selector="Border.motto-pill">
-        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="Padding" Value="12,3" />
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.Heading}" />
+        <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
-    <Style Selector="TextBlock.sidebar-section-caption">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
-    </Style>
-
-    <Style Selector="TextBlock.nav-group-title">
-        <Setter Property="FontSize" Value="13" />
+    <Style Selector="TextBlock.section">
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.Section}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style Selector="TextBlock.nav-item-text">
-        <Setter Property="FontSize" Value="13" />
-    </Style>
-
-    <Style Selector="TextBlock.metric-label">
-        <Setter Property="FontSize" Value="12" />
+    <Style Selector="TextBlock.tool-name">
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
-    <Style Selector="TextBlock.metric-value">
-        <Setter Property="FontSize" Value="{StaticResource FontSize.Title.Sm}" />
-        <Setter Property="FontFamily" Value="Consolas,monospace" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
-    <Style Selector="TextBlock.metric-value.compact">
-        <Setter Property="FontSize" Value="{StaticResource FontSize.Title.Md}" />
-    </Style>
-
-    <Style Selector="TextBlock.badge-text">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Strong}" />
-    </Style>
-
-    <Style Selector="TextBlock.proto-page-title">
-        <Setter Property="FontSize" Value="{StaticResource FontSize.Title.Lg}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
-    <Style Selector="TextBlock.proto-page-subtitle">
-        <Setter Property="FontSize" Value="13" />
+    <Style Selector="TextBlock.secondary">
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <Style Selector="PathIcon">
+    <Style Selector="TextBlock.shortcut-text">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamily.Code}" />
+        <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    </Style>
+
+    <Style Selector="Button.action">
+        <Setter Property="Theme" Value="{StaticResource PreviewButton}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.ToolRow}" />
+        <Setter Property="MinHeight" Value="{StaticResource Size.Action}" />
+    </Style>
+
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.action:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Strong}" />
+    </Style>
+
+    <Style Selector="Button.action:pressed, Button.tool-row:pressed">
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <Style Selector="Button.action:disabled">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+
+    <Style Selector="Button.quick">
+        <Setter Property="MinHeight" Value="72" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.12}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Button.tool-row">
+        <Setter Property="Theme" Value="{StaticResource PreviewButton}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.ToolRow}" />
+        <Setter Property="MinHeight" Value="{StaticResource Size.ToolRow}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <Style Selector="Button.tool-row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Brush.Nav.HoverBackground}" />
+    </Style>
+
+    <Style Selector="Button.tool-row.current">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.action:focus-visible, Button.tool-row:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
+    <Style Selector="Expander.nav-group">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="ListBox.search-results">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="ListBox.search-results ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+    </Style>
+
+    <Style Selector="Border.editor">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.20}" />
+        <Setter Property="MinHeight" Value="320" />
+    </Style>
+
+    <Style Selector="TextBlock.code">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamily.Code}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="LineHeight" Value="25" />
+    </Style>
+
+    <Style Selector="PathIcon.line">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Strong}" />
+        <Setter Property="Width" Value="{StaticResource Size.Icon}" />
+        <Setter Property="Height" Value="{StaticResource Size.Icon}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Viewbox Stretch="Uniform">
-                    <Path
-                        Data="{TemplateBinding Data}"
-                        Fill="Transparent"
-                        Stroke="{TemplateBinding Foreground}"
-                        StrokeJoin="Round"
-                        StrokeLineCap="Round"
-                        StrokeThickness="1.5" />
+                    <Path Data="{TemplateBinding Data}" Fill="Transparent" Stroke="{TemplateBinding Foreground}"
+                          StrokeJoin="Round" StrokeLineCap="Round" StrokeThickness="1.5" />
                 </Viewbox>
             </ControlTemplate>
         </Setter>

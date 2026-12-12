@@ -1,6 +1,5 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Input;
-using System.ComponentModel;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Controls.Notifications;
@@ -20,7 +19,6 @@ namespace AzrngTools.Views
             InitializeComponent();
             var viewModel = App.Current.Services.GetRequiredService<MainWindowViewModel>();
             DataContext = viewModel;
-            viewModel.PropertyChanged += OnNavigationChanged;
             AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
             Opened += OnWindowOpened;
             Closed += OnWindowClosed;
@@ -55,8 +53,8 @@ namespace AzrngTools.Views
             {
                 MaxItems = 3,
                 Position = NotificationPosition.TopRight,
-                // 右上角通知下移避开无边框窗口的 52px 标题栏与圆角（原因同原首页实现）
-                Margin = new Avalonia.Thickness(0, 60, 8, 0),
+                // 通知避开标题栏及窗口圆角。
+                Margin = new Avalonia.Thickness(0, 52, 8, 0),
             };
         }
 
@@ -64,23 +62,25 @@ namespace AzrngTools.Views
         {
             Opened -= OnWindowOpened;
             Closed -= OnWindowClosed;
-            if (DataContext is MainWindowViewModel vm)
-            {
-                vm.PropertyChanged -= OnNavigationChanged;
-            }
         }
 
-        private ListBox? _lastNavListBox;
         private IInputElement? _searchReturnFocus;
 
-        private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+        internal void FocusSidebarSearch()
         {
-            // 首页卡片或搜索确认也能导航，旧分组的选中项必须可再次点击。
-            if (e.PropertyName == nameof(MainWindowViewModel.SelectedListItem) && sender is MainWindowViewModel vm
-                && _lastNavListBox?.SelectedItem is MenuBar previous && previous.MenuType != vm.SelectedListItem?.MenuType)
+            if (DataContext is not MainWindowViewModel vm)
             {
-                _lastNavListBox.SelectedIndex = -1;
+                return;
             }
+
+            if (!SidebarSearchBox.IsFocused && !SearchResultsList.IsKeyboardFocusWithin)
+            {
+                _searchReturnFocus = FocusManager?.GetFocusedElement();
+            }
+
+            vm.IsSidebarCollapsed = false;
+            SidebarSearchBox.Focus();
+            SidebarSearchBox.SelectAll();
         }
 
         private void OnWindowKeyDown(object? sender, KeyEventArgs e)
@@ -92,13 +92,7 @@ namespace AzrngTools.Views
 
             if (e.Key == Key.K && e.KeyModifiers == KeyModifiers.Control)
             {
-                if (!SidebarSearchBox.IsFocused && !SearchResultsList.IsKeyboardFocusWithin)
-                {
-                    _searchReturnFocus = FocusManager?.GetFocusedElement();
-                }
-                vm.IsSidebarCollapsed = false;
-                SidebarSearchBox.Focus();
-                SidebarSearchBox.SelectAll();
+                FocusSidebarSearch();
                 e.Handled = true;
                 return;
             }
@@ -145,30 +139,5 @@ namespace AzrngTools.Views
             }
         }
 
-        private void OnGroupListBoxSelectionChanged(object? sender, SelectionChangedEventArgs e)
-        {
-            if (sender is not ListBox { SelectedItem: MenuBar menu } listBox || DataContext is not MainWindowViewModel vm)
-            {
-                return;
-            }
-
-            // 各分组使用独立的 ListBox 维护选中状态；切换到其他分组时需清空上一组的选中，
-            // 否则回到原分组再次点击已选中项时 ListBox 不触发 SelectionChanged，导致页面切不回去。
-            // 清空时 SelectedItem 变为 null，反向触发本方法不会匹配到 MenuBar，因此安全。
-            if (!ReferenceEquals(_lastNavListBox, listBox))
-            {
-                if (_lastNavListBox is { } previous)
-                {
-                    previous.SelectedIndex = -1;
-                }
-
-                _lastNavListBox = listBox;
-            }
-
-            if (!ReferenceEquals(vm.SelectedListItem, menu))
-            {
-                vm.SelectMenuCommand.Execute(menu);
-            }
-        }
     }
 }
