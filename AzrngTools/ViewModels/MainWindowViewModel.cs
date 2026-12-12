@@ -45,9 +45,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly IToolUsageStatsService _toolUsageStatsService;
     private readonly IPageInputStoreService _pageInputStore;
     private readonly Dictionary<string, MenuBar> _toolMenuLookup = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, bool> _groupExpansionStates = new(StringComparer.Ordinal);
-    // 搜索防抖：避免每个按键都全量克隆重建菜单集合
+    // 连续输入时合并候选更新，确认和方向键仍读取最新文本。
     private readonly DebouncedActionDispatcher _searchDebouncer = new(TimeSpan.FromMilliseconds(250));
+    private string? _appliedSearch;
 
     /// <summary>
     /// 页面 ViewModel 缓存：同一工具页复用同一实例，避免每次切换重建整个页面对象图导致卡顿。
@@ -60,9 +60,6 @@ public partial class MainWindowViewModel : ViewModelBase
     private List<MenuBar> _allRootMenus = [];
     private List<MenuBar> _allGroupMenus = [];
     private MenuBar? _homeMenu;
-    // 常用入口功能暂未启用
-    // private bool _suppressUsageTracking;
-    // private string? _lastRecordedMenuKey;
 
     public MainWindowViewModel(
         IServiceProvider serviceProvider,
@@ -77,12 +74,18 @@ public partial class MainWindowViewModel : ViewModelBase
 
         CreateMenuBars();
         BuildToolLookup();
-        ApplyMenuFilter();
+        RootMenuItems = new ObservableCollection<MenuBar>(BuildCommonEntries(string.Empty));
+        GroupMenuItems = new ObservableCollection<MenuBar>(_allGroupMenus);
+        foreach (var group in GroupMenuItems)
+        {
+            group.PropertyChanged += OnGroupPropertyChanged;
+        }
 
         AppTitle = "AzrngTools";
         AppSubtitle = "开发工具集 · 支持分组浏览与搜索";
         TotalToolCount = _allGroupMenus.Sum(group => group.Child?.Count ?? 0);
         CategoryCount = _allGroupMenus.Count;
+        ApplyMenuFilter();
 
         // 主题切换由 Ursa ThemeToggleButton 直接驱动应用主题变体，
         // 这里监听实际变体变化把用户选择持久化，替代原先由开关命令承担的职责
@@ -110,6 +113,15 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _searchKeyword = string.Empty;
+
+    [ObservableProperty]
+    private MenuBar[] _searchResults = [];
+
+    [ObservableProperty]
+    private int _candidateIndex = -1;
+
+    public bool ShowSearchResults => !IsSidebarCollapsed && !string.IsNullOrEmpty(_appliedSearch);
+    public bool ShowNavigationGroups => !IsSidebarCollapsed && !ShowSearchResults;
 
     [ObservableProperty]
     private string _appTitle = string.Empty;
@@ -267,7 +279,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnSearchKeywordChanged(string value)
     {
-        // 全量重建集合只在输入停顿后执行一次；集合变更必须在 UI 线程完成
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            ApplyMenuFilter();
+            return;
+        }
         _searchDebouncer.Debounce(() => Dispatcher.UIThread.Post(ApplyMenuFilter));
     }
 
@@ -275,6 +291,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(SidebarWidth));
         OnPropertyChanged(nameof(SidebarToggleIconPath));
+        OnPropertyChanged(nameof(ShowSearchResults));
+        OnPropertyChanged(nameof(ShowNavigationGroups));
         SaveSessionInputs();
     }
 
@@ -293,6 +311,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         SelectedListItem = menu;
+        SearchKeyword = string.Empty;
     }
 
     [RelayCommand]
@@ -303,56 +322,54 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
-        SetSelectedListItemSilently(CloneMenu(_homeMenu));
+        SelectMenu(CloneMenu(_homeMenu));
     }
 
     private void ApplyMenuFilter()
     {
-        var hasSearchKeyword = !string.IsNullOrWhiteSpace(SearchKeyword);
-        if (!hasSearchKeyword)
+        var keyword = SearchKeyword.Trim();
+        if (keyword == _appliedSearch)
         {
-            CaptureGroupExpansionStates();
+            return;
         }
-
-        DetachGroupExpansionHandlers();
-
-        RootMenuItems = new ObservableCollection<MenuBar>(BuildCommonEntries(SearchKeyword));
-
-        GroupMenuItems = new ObservableCollection<MenuBar>(_allGroupMenus
-            .Select(menu => CloneGroupForSearch(menu, SearchKeyword, hasSearchKeyword))
-            .Where(menu => menu is not null)!);
-
-        AttachGroupExpansionHandlers();
-
-        VisibleToolCount = CountVisibleMenus(SearchKeyword);
+        _appliedSearch = keyword;
+        // 首页工具卡和普通侧栏共享完整分组，搜索只更新独立的候选列表。
+        SearchResults = keyword.Length == 0 ? [] : GroupMenuItems
+            .SelectMany(group => group.Child.Where(tool => MatchesMenu(group, keyword) || MatchesMenu(tool, keyword)))
+            .ToArray();
+        CandidateIndex = SearchResults.Length == 0 ? -1 : 0;
+        OnPropertyChanged(nameof(ShowSearchResults));
+        OnPropertyChanged(nameof(ShowNavigationGroups));
+        VisibleToolCount = keyword.Length == 0 ? TotalToolCount : SearchResults.Length;
         SearchSummary = VisibleToolCount == 0
             ? "未找到匹配工具"
             : string.IsNullOrWhiteSpace(SearchKeyword)
                 ? $"当前展示 {VisibleToolCount} 个工具"
                 : $"已匹配 {VisibleToolCount} 个工具";
+    }
 
-        if (SelectedListItem is null)
+    internal void MoveSearchCandidate(int delta)
+    {
+        // 回车或方向键可能先于防抖到达，应按输入框的最新关键词处理。
+        ApplyMenuFilter();
+        if (SearchResults.Length > 0)
         {
-            return;
+            CandidateIndex = Math.Clamp(CandidateIndex + delta, 0, SearchResults.Length - 1);
         }
+    }
 
-        var selectedClone = FindVisibleMenu(SelectedListItem);
-        if (selectedClone is not null && !ReferenceEquals(selectedClone, SelectedListItem))
+    internal bool OpenSearchCandidate(MenuBar? clicked = null)
+    {
+        ApplyMenuFilter();
+        var menu = clicked is null
+            ? SearchResults.ElementAtOrDefault(CandidateIndex)
+            : SearchResults.FirstOrDefault(result => result.MenuType == clicked.MenuType);
+        if (menu is null)
         {
-            SetSelectedListItemSilently(selectedClone);
-            return;
+            return false;
         }
-
-        if (selectedClone is null)
-        {
-            if (SelectedListItem?.MenuType == typeof(OverviewPageViewModel))
-            {
-                return;
-            }
-
-            SetSelectedListItemSilently(RootMenuItems.FirstOrDefault() ??
-                                        GroupMenuItems.SelectMany(group => group.Child ?? []).FirstOrDefault());
-        }
+        SelectMenu(menu);
+        return true;
     }
 
     partial void OnSelectedListItemChanged(MenuBar? value)
@@ -426,46 +443,6 @@ public partial class MainWindowViewModel : ViewModelBase
         });
     }
 
-    // 常用入口功能暂未启用，以下方法暂不使用
-    // private void SetSelectionRefreshSilently()
-    // {
-    //     _suppressUsageTracking = true;
-    //     try
-    //     {
-    //         RebuildCommonEntries();
-    //     }
-    //     finally
-    //     {
-    //         _suppressUsageTracking = false;
-    //     }
-    // }
-    //
-    // private void RebuildCommonEntries()
-    // {
-    //     RootMenuItems = new ObservableCollection<MenuBar>(BuildCommonEntries(SearchKeyword));
-    //
-    //     if (SelectedListItem is null)
-    //     {
-    //         return;
-    //     }
-    //
-    //     var selectedRef = FindVisibleMenu(SelectedListItem);
-    //     if (selectedRef is not null && !ReferenceEquals(selectedRef, SelectedListItem))
-    //     {
-    //         SetSelectedListItemSilently(selectedRef);
-    //     }
-    // }
-
-    private void SetSelectedListItemSilently(MenuBar? menu)
-    {
-        if (menu is null)
-        {
-            return;
-        }
-
-        SelectedListItem = menu;
-    }
-
     private IEnumerable<MenuBar> BuildCommonEntries(string keyword)
     {
         var addedKeys = new HashSet<string>(StringComparer.Ordinal);
@@ -537,17 +514,6 @@ public partial class MainWindowViewModel : ViewModelBase
         return true;
     }
 
-    private int CountVisibleMenus(string keyword)
-    {
-        var visibleKeys = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var menu in GroupMenuItems.SelectMany(group => group.Child ?? []))
-        {
-            visibleKeys.Add(GetMenuKey(menu));
-        }
-
-        return visibleKeys.Count;
-    }
-
     private void UpdatePageHeader(MenuBar menu)
     {
         CurrentPageTitle = menu.Title;
@@ -582,45 +548,6 @@ public partial class MainWindowViewModel : ViewModelBase
         };
     }
 
-    private void CaptureGroupExpansionStates()
-    {
-        if (GroupMenuItems is null)
-        {
-            return;
-        }
-
-        foreach (var group in GroupMenuItems)
-        {
-            _groupExpansionStates[GetGroupKey(group)] = group.IsExpanded;
-        }
-    }
-
-    private void AttachGroupExpansionHandlers()
-    {
-        if (GroupMenuItems is null)
-        {
-            return;
-        }
-
-        foreach (var group in GroupMenuItems)
-        {
-            group.PropertyChanged += OnGroupPropertyChanged;
-        }
-    }
-
-    private void DetachGroupExpansionHandlers()
-    {
-        if (GroupMenuItems is null)
-        {
-            return;
-        }
-
-        foreach (var group in GroupMenuItems)
-        {
-            group.PropertyChanged -= OnGroupPropertyChanged;
-        }
-    }
-
     private void OnGroupPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(MenuBar.IsExpanded) || sender is not MenuBar currentGroup || !currentGroup.IsExpanded)
@@ -637,51 +564,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
             group.IsExpanded = false;
         }
-
-        CaptureGroupExpansionStates();
-    }
-
-    private MenuBar? CloneGroupForSearch(MenuBar source, string keyword, bool hasSearchKeyword)
-    {
-        if (string.IsNullOrWhiteSpace(keyword))
-        {
-            return new MenuBar
-            {
-                IsExpanded = _groupExpansionStates.GetValueOrDefault(GetGroupKey(source)),
-                Title = source.Title,
-                ToolTip = source.ToolTip,
-                Child = source.Child?.Select(CloneMenu).ToList() ?? []
-            };
-        }
-
-        if (source.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-        {
-            return new MenuBar
-            {
-                IsExpanded = true,
-                Title = source.Title,
-                ToolTip = source.ToolTip,
-                Child = source.Child?.Select(CloneMenu).ToList() ?? []
-            };
-        }
-
-        var matches = source.Child?
-            .Where(menu => MatchesMenu(menu, keyword))
-            .Select(CloneMenu)
-            .ToList();
-
-        if (matches is null || matches.Count == 0)
-        {
-            return null;
-        }
-
-        return new MenuBar
-        {
-            IsExpanded = hasSearchKeyword,
-            Title = source.Title,
-            ToolTip = source.ToolTip,
-            Child = matches
-        };
     }
 
     private static string GetMenuKey(MenuBar menu)
@@ -692,22 +574,6 @@ public partial class MainWindowViewModel : ViewModelBase
     private static string GetMenuKey(Type menuType)
     {
         return menuType.FullName ?? menuType.Name;
-    }
-
-    private static string GetGroupKey(MenuBar menu)
-    {
-        return menu?.Title ?? string.Empty;
-    }
-
-    private static bool IsSameMenu(MenuBar? left, MenuBar? right)
-    {
-        return left?.Title == right?.Title && left?.MenuType == right?.MenuType;
-    }
-
-    private MenuBar? FindVisibleMenu(MenuBar target)
-    {
-        return RootMenuItems.FirstOrDefault(menu => IsSameMenu(menu, target))
-               ?? GroupMenuItems.SelectMany(group => group.Child ?? []).FirstOrDefault(menu => IsSameMenu(menu, target));
     }
 
     private void OnActualThemeVariantChanged(object? sender, EventArgs e)

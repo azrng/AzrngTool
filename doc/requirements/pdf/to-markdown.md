@@ -4,7 +4,7 @@ doc_type: requirement
 module: pdf
 feature: to-markdown
 status: in-review
-last_updated: 2026-11-23
+last_updated: 2026-12-12
 related:
   - doc/design/pdf/to-markdown.md
 ---
@@ -68,6 +68,8 @@ related:
 本机单用户使用，不引入权限控制；仅读写用户指定的本地文件与输出目录。
 
 ## 边界场景与异常
+
+- 同名时默认另存为带序号的 Markdown，成功提示给出实际路径。需要替换正文时，在输出文件选择器中选中原文件并确认覆盖。并行导出和重试均应保护已有文件。
 
 - 图片型 PDF：转换前判定并提示「无可提取文本」，不产出任何文件；
 - 混合文档（部分页面为图片）：有文字页正常转换，纯图片页内容跳过（该页不产出文本），整体不失败（v1 口径，不做逐页提示）；

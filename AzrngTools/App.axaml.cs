@@ -44,7 +44,11 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         RequestedThemeVariant = Services.GetRequiredService<IThemePreferenceService>().LoadRequestedThemeVariant();
+    }
 
+    // ViewLocator 的视图表属于进程，每个独立的应用生命周期只重建自己的资源与服务。
+    static App()
+    {
         ViewLocator.Register<MainWindowViewModel, MainWindow>();
         ViewLocator.Register<OverviewPageViewModel, OverviewPageView>();
         ViewLocator.Register<ApiRequestPageViewModel, ApiRequestPageView>();

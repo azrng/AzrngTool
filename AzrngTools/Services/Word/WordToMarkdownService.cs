@@ -61,28 +61,22 @@ public sealed class WordToMarkdownService : IWordToMarkdownService, ITransientDe
                     "Word转Markdown",
                     $"{Path.GetFileName(request.SourceFilePath)} {PerfLogScope.DescribeSize(new FileInfo(request.SourceFilePath).Length)}");
 
-                var assetsDirectoryName = $"{Path.GetFileNameWithoutExtension(request.OutputFilePath)}.assets";
-                var markdown = ConvertToMarkdown(request, assetsDirectoryName);
+                using var output = MarkdownExportOutput.Reserve(request.OutputFilePath, request.OverwriteExisting);
+                var markdown = ConvertToMarkdown(request, output);
                 markdown = WordMarkdownPostProcessor.Clean(markdown);
-
-                EnsureOutputDirectory(request.OutputFilePath);
-                File.WriteAllText(request.OutputFilePath, markdown);
-
                 // DocSharp 只在文档确实含图时才创建 assets 目录，统计前先确认目录存在
-                var assetsPath = Path.Combine(
-                    Path.GetDirectoryName(request.OutputFilePath) ?? string.Empty,
-                    assetsDirectoryName);
-                var exportedImageCount = request.ExportImages && Directory.Exists(assetsPath)
-                    ? Directory.EnumerateFiles(assetsPath).Count()
+                var exportedImageCount = request.ExportImages && Directory.Exists(output.StagedAssets)
+                    ? Directory.EnumerateFiles(output.StagedAssets).Count()
                     : 0;
+                output.Publish(markdown, cancellationToken);
 
                 var result = new WordMarkdownConvertResult(
-                    request.OutputFilePath,
+                    output.FilePath,
                     CountHeadings(markdown),
                     exportedImageCount,
-                    request.ExportImages ? assetsDirectoryName : string.Empty,
+                    request.ExportImages ? output.AssetsName : string.Empty,
                     markdown);
-                return WordResultModel.Success(result, $"Markdown 导出完成：{request.OutputFilePath}");
+                return WordResultModel.Success(result, $"Markdown 导出完成：{output.FilePath}");
             }
             catch (OperationCanceledException)
             {
@@ -97,7 +91,7 @@ public sealed class WordToMarkdownService : IWordToMarkdownService, ITransientDe
         }, cancellationToken);
     }
 
-    private static string ConvertToMarkdown(WordMarkdownConvertRequest request, string assetsDirectoryName)
+    private static string ConvertToMarkdown(WordMarkdownConvertRequest request, MarkdownExportOutput output)
     {
         var converter = new DocxToMarkdownConverter
         {
@@ -107,10 +101,8 @@ public sealed class WordToMarkdownService : IWordToMarkdownService, ITransientDe
         if (request.ExportImages)
         {
             // 相对前缀必须显式指定：缺省时 DocSharp 写 file:/// 绝对链接，md 拷走即断链
-            converter.ImagesOutputFolder = Path.Combine(
-                Path.GetDirectoryName(request.OutputFilePath) ?? string.Empty,
-                assetsDirectoryName);
-            converter.ImagesBaseUriOverride = $"{assetsDirectoryName}/";
+            converter.ImagesOutputFolder = output.StagedAssets;
+            converter.ImagesBaseUriOverride = $"{output.AssetsName}/";
         }
 
         var outputStream = new MemoryStream();
@@ -168,15 +160,6 @@ public sealed class WordToMarkdownService : IWordToMarkdownService, ITransientDe
         }
 
         return null;
-    }
-
-    private static void EnsureOutputDirectory(string outputFilePath)
-    {
-        var directory = Path.GetDirectoryName(outputFilePath);
-        if (!string.IsNullOrWhiteSpace(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
     }
 
     private static string BuildFriendlyError(string prefix, Exception exception)

@@ -3,6 +3,10 @@ using AzrngTools.Utils;
 
 namespace AzrngTools.Tests.Utils;
 
+// 导出失败等业务用例也会写进程日志。切换临时日志目录期间需隔离所有写者。
+[CollectionDefinition("AppLog", DisableParallelization = true)]
+public sealed class AppLogCollection { }
+
 /// <summary>
 /// AppLog 本地日志回归：按天文件落盘格式、error.log 双写、目录懒创建、批量不丢不重、30 天过期清理。
 /// 全部通过 ConfigureForTests 指向临时目录 + FlushPendingForTests 同步排空，保证断言确定性；

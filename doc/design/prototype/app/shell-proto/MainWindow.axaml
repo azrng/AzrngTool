@@ -94,6 +94,7 @@
                     <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource Space.12}">
                         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.8}">
                             <TextBox
+                                x:Name="SearchBox"
                                 Classes="clearButton"
                                 Text="{Binding SearchKeyword}"
                                 IsVisible="{Binding !IsSidebarCollapsed}"
@@ -145,7 +146,16 @@
                             IsVisible="{Binding !IsSidebarCollapsed}"
                             Text="{Binding SearchSummary}" />
 
-                        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !IsSidebarCollapsed}">
+                        <ListBox x:Name="Matches" Grid.Row="3" Classes="shell-nav" IsVisible="{Binding ShowMatches}"
+                                 ItemsSource="{Binding SearchResults}" SelectedIndex="{Binding CandidateIndex, Mode=TwoWay}"
+                                 Tapped="OnResultTapped">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MenuItem">
+                                    <TextBlock Classes="nav-item-text" Text="{Binding Title}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowGroups}">
                             <ItemsControl ItemsSource="{Binding GroupMenuItems}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

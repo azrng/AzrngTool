@@ -137,6 +137,22 @@ public partial class MainWindowViewModel : ObservableObject
     private bool _isSidebarCollapsed;
 
     [ObservableProperty]
+    private MenuItem[] _searchResults = [];
+
+    [ObservableProperty]
+    private int _candidateIndex = -1;
+
+    public bool ShowMatches => !IsSidebarCollapsed && !string.IsNullOrWhiteSpace(SearchKeyword);
+    public bool ShowGroups => !IsSidebarCollapsed && !ShowMatches;
+
+    public void OpenCandidate()
+    {
+        if (CandidateIndex < 0 || CandidateIndex >= SearchResults.Length) return;
+        CurrentPageTitle = SearchResults[CandidateIndex].Title;
+        SearchKeyword = string.Empty;
+    }
+
+    [ObservableProperty]
     private string _currentPageTitle;
 
     [ObservableProperty]
@@ -152,9 +168,22 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SidebarWidth));
         OnPropertyChanged(nameof(SidebarToggleIconPath));
+        OnPropertyChanged(nameof(ShowMatches));
+        OnPropertyChanged(nameof(ShowGroups));
     }
 
-    partial void OnSearchKeywordChanged(string value) => UpdateSearchSummary();
+    partial void OnSearchKeywordChanged(string value)
+    {
+        var keyword = value.Trim();
+        SearchResults = keyword.Length == 0 ? [] : GroupMenuItems
+            .SelectMany(group => group.Child!.Where(item =>
+                group.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                item.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase))).ToArray();
+        CandidateIndex = SearchResults.Length > 0 ? 0 : -1;
+        OnPropertyChanged(nameof(ShowMatches));
+        OnPropertyChanged(nameof(ShowGroups));
+        UpdateSearchSummary();
+    }
 
     [RelayCommand]
     private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;

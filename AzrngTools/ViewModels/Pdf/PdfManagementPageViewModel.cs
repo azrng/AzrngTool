@@ -22,6 +22,7 @@ public partial class PdfManagementPageViewModel : ViewModelBase
 
     // 构造恢复期间的属性赋值会再次触发 OnXxxChanged，置位跳过保存提交避免恢复即回写
     private bool _isRestoring;
+    private bool _overwriteMarkdownOnce;
 
     public PdfManagementPageViewModel(
         IPdfProcessingService pdfProcessingService,
@@ -233,9 +234,11 @@ public partial class PdfManagementPageViewModel : ViewModelBase
             return;
         }
 
+        _overwriteMarkdownOnce = false;
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "导出 Markdown 文件",
+            ShowOverwritePrompt = true,
             DefaultExtension = "md",
             SuggestedFileName = BuildSuggestedMarkdownFileName(),
             FileTypeChoices =
@@ -245,7 +248,11 @@ public partial class PdfManagementPageViewModel : ViewModelBase
             ]
         });
 
-        MarkdownOutputPath = file?.Path.LocalPath ?? MarkdownOutputPath;
+        if (file is not null)
+        {
+            MarkdownOutputPath = file.Path.LocalPath;
+            _overwriteMarkdownOnce = File.Exists(MarkdownOutputPath);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanOperate))]
@@ -264,10 +271,13 @@ public partial class PdfManagementPageViewModel : ViewModelBase
 
         await RunBusyAsync("正在导出 Markdown...", async () =>
         {
+            // 保存对话框的覆盖确认仅适用于此次导出，重试或下次打开页面均重新避让。
+            var overwrite = _overwriteMarkdownOnce;
+            _overwriteMarkdownOnce = false;
             var result = await _pdfProcessingService.ExportMarkdownAsync(new PdfMarkdownExportRequest(
                 CurrentFile.FilePath,
                 MarkdownOutputPath,
-                ExportMdImages));
+                ExportMdImages, overwrite));
             HandleResult(result, value =>
             {
                 var imageSummary = value.ExportedImageCount > 0
@@ -432,6 +442,7 @@ public partial class PdfManagementPageViewModel : ViewModelBase
 
     partial void OnCurrentFileChanged(PdfLoadedFileSummary? value)
     {
+        _overwriteMarkdownOnce = false;
         OnPropertyChanged(nameof(HasFile));
         OnPropertyChanged(nameof(CanOperate));
         OnPropertyChanged(nameof(FileName));
@@ -494,6 +505,7 @@ public partial class PdfManagementPageViewModel : ViewModelBase
 
     partial void OnMarkdownOutputPathChanged(string value)
     {
+        _overwriteMarkdownOnce = false;
         if (_isRestoring)
         {
             return;

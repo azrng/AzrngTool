@@ -1,5 +1,8 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Input;
+using System.ComponentModel;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Avalonia.Controls.Notifications;
 using AzrngTools.Models;
 using AzrngTools.Utils.Events;
@@ -15,7 +18,10 @@ namespace AzrngTools.Views
         public MainWindow()
         {
             InitializeComponent();
-            this.DataContext = App.Current.Services.GetRequiredService<MainWindowViewModel>();
+            var viewModel = App.Current.Services.GetRequiredService<MainWindowViewModel>();
+            DataContext = viewModel;
+            viewModel.PropertyChanged += OnNavigationChanged;
+            AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
             Opened += OnWindowOpened;
             Closed += OnWindowClosed;
 
@@ -58,35 +64,90 @@ namespace AzrngTools.Views
         {
             Opened -= OnWindowOpened;
             Closed -= OnWindowClosed;
+            if (DataContext is MainWindowViewModel vm)
+            {
+                vm.PropertyChanged -= OnNavigationChanged;
+            }
         }
 
         private ListBox? _lastNavListBox;
+        private IInputElement? _searchReturnFocus;
 
-        // 键盘快捷流（纯视图交互，不含业务逻辑）：Ctrl+K 聚焦侧栏搜索并全选，
-        // Esc 在搜索框聚焦时清空关键词（经双向绑定走既有防抖过滤链路）
+        private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            // 首页卡片或搜索确认也能导航，旧分组的选中项必须可再次点击。
+            if (e.PropertyName == nameof(MainWindowViewModel.SelectedListItem) && sender is MainWindowViewModel vm
+                && _lastNavListBox?.SelectedItem is MenuBar previous && previous.MenuType != vm.SelectedListItem?.MenuType)
+            {
+                _lastNavListBox.SelectedIndex = -1;
+            }
+        }
+
         private void OnWindowKeyDown(object? sender, KeyEventArgs e)
         {
-            if (DataContext is not MainWindowViewModel)
+            if (DataContext is not MainWindowViewModel vm)
             {
                 return;
             }
 
-            if (e.Key == Key.K && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            if (e.Key == Key.K && e.KeyModifiers == KeyModifiers.Control)
             {
+                if (!SidebarSearchBox.IsFocused && !SearchResultsList.IsKeyboardFocusWithin)
+                {
+                    _searchReturnFocus = FocusManager?.GetFocusedElement();
+                }
+                vm.IsSidebarCollapsed = false;
                 SidebarSearchBox.Focus();
                 SidebarSearchBox.SelectAll();
                 e.Handled = true;
+                return;
             }
-            else if (e.Key == Key.Escape && SidebarSearchBox.IsFocused)
+            if (!SidebarSearchBox.IsFocused && !SearchResultsList.IsKeyboardFocusWithin)
             {
-                SidebarSearchBox.Text = string.Empty;
+                return;
+            }
+
+            switch (e.Key)
+            {
+                case Key.Escape:
+                    vm.SearchKeyword = string.Empty;
+                    if (_searchReturnFocus?.Focus() != true)
+                    {
+                        PageHost.Focus();
+                    }
+                    _searchReturnFocus = null;
+                    break;
+                case Key.Up or Key.Down when !string.IsNullOrWhiteSpace(vm.SearchKeyword):
+                    vm.MoveSearchCandidate(e.Key == Key.Down ? 1 : -1);
+                    if (vm.CandidateIndex >= 0)
+                    {
+                        SearchResultsList.ScrollIntoView(vm.CandidateIndex);
+                    }
+                    break;
+                case Key.Enter when vm.OpenSearchCandidate():
+                    _searchReturnFocus = null;
+                    PageHost.Focus();
+                    break;
+                default:
+                    return;
+            }
+            e.Handled = true;
+        }
+
+        private void OnSearchResultTapped(object? sender, TappedEventArgs e)
+        {
+            if (e.Source is Control source && source.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is MenuBar menu
+                && DataContext is MainWindowViewModel vm && vm.OpenSearchCandidate(menu))
+            {
+                _searchReturnFocus = null;
+                PageHost.Focus();
                 e.Handled = true;
             }
         }
 
         private void OnGroupListBoxSelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
-            if (sender is not ListBox listBox || DataContext is not MainWindowViewModel vm)
+            if (sender is not ListBox { SelectedItem: MenuBar menu } listBox || DataContext is not MainWindowViewModel vm)
             {
                 return;
             }
@@ -104,7 +165,7 @@ namespace AzrngTools.Views
                 _lastNavListBox = listBox;
             }
 
-            if (listBox.SelectedItem is MenuBar menu && !ReferenceEquals(vm.SelectedListItem, menu))
+            if (!ReferenceEquals(vm.SelectedListItem, menu))
             {
                 vm.SelectMenuCommand.Execute(menu);
             }

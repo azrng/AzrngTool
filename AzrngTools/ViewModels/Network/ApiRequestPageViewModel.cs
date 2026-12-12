@@ -29,6 +29,8 @@ public partial class ApiRequestPageViewModel : ViewModelBase
 
     // 构造恢复期间的属性赋值会再次触发 OnXxxChanged，置位跳过保存提交避免恢复即回写
     private bool _isRestoring;
+    private ApiRequestHistoryItemViewModel? _loadedHistory;
+    private readonly List<ApiRequestParameterItemViewModel> _watchedReplayRows = [];
 
     public ApiRequestPageViewModel(
         IApiRequestExecutionService executionService,
@@ -40,6 +42,8 @@ public partial class ApiRequestPageViewModel : ViewModelBase
         _storeService = storeService;
         _messageService = messageService;
         _pageInputStore = pageInputStore;
+        Headers.CollectionChanged += (_, _) => WatchReplayRows();
+        FormFields.CollectionChanged += (_, _) => WatchReplayRows();
 
         HttpMethods =
         [
@@ -126,6 +130,9 @@ public partial class ApiRequestPageViewModel : ViewModelBase
     private bool _isHistoryPaneOpen;
 
     [ObservableProperty]
+    private bool _skipHistoryOnce;
+
+    [ObservableProperty]
     private bool _hasHistoryItems;
 
     [ObservableProperty]
@@ -173,6 +180,69 @@ public partial class ApiRequestPageViewModel : ViewModelBase
     public string HistoryPaneToggleText => IsHistoryPaneOpen ? "收起历史" : "历史侧栏";
 
     public bool ShowHistoryEmptyPlaceholder => !HasHistoryItems;
+
+    public string ReplayHint
+    {
+        get
+        {
+            if (_loadedHistory is null)
+            {
+                return string.Empty;
+            }
+            var omittedHeaders = _loadedHistory.Request.Headers.Where(header => header.ValueOmitted)
+                .GroupBy(header => header.Name.Trim(), StringComparer.OrdinalIgnoreCase);
+            foreach (var omitted in omittedHeaders)
+            {
+                var filledCount = Headers.Count(header => string.Equals(header.Name.Trim(), omitted.Key, StringComparison.OrdinalIgnoreCase)
+                                                          && !string.IsNullOrWhiteSpace(header.Value));
+                if (filledCount < omitted.Count())
+                {
+                    return $"请在 Headers 中补填 {omitted.Key}。";
+                }
+            }
+            if (_loadedHistory.RequestBodyTruncated)
+            {
+                var filled = IsFormBodyMode ? FormFields.Any(row => !string.IsNullOrWhiteSpace(row.Name))
+                    : HasRawBodyEditor && !string.IsNullOrWhiteSpace(RequestBody);
+                if (!filled)
+                {
+                    return "历史正文已截断，请在 Body 中重新填写完整内容。";
+                }
+            }
+            return string.Empty;
+        }
+    }
+
+    public bool HasReplayHint => ReplayHint.Length > 0;
+
+    private void WatchReplayRows()
+    {
+        foreach (var row in _watchedReplayRows)
+        {
+            row.PropertyChanged -= OnReplayRowChanged;
+        }
+        _watchedReplayRows.Clear();
+        if (_loadedHistory is not null)
+        {
+            _watchedReplayRows.AddRange(Headers.Concat(FormFields));
+            foreach (var row in _watchedReplayRows)
+            {
+                row.PropertyChanged += OnReplayRowChanged;
+            }
+        }
+        UpdateReplayState();
+    }
+
+    private void OnReplayRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => UpdateReplayState();
+
+    private void UpdateReplayState()
+    {
+        OnPropertyChanged(nameof(ReplayHint));
+        OnPropertyChanged(nameof(HasReplayHint));
+        SendRequestCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnRequestBodyChanged(string value) => UpdateReplayState();
 
     public bool ShowResponsePlaceholderCard => ShowResponsePlaceholder && !IsRequestInFlight;
 
@@ -223,6 +293,7 @@ public partial class ApiRequestPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsFormBodyMode));
         OnPropertyChanged(nameof(HasRawBodyEditor));
         OnPropertyChanged(nameof(RequestBodyPlaceholder));
+        UpdateReplayState();
 
         var match = BodyModeOptions.FirstOrDefault(item => item.Mode == value);
         if (match is not null && !ReferenceEquals(match, SelectedBodyModeOption))
@@ -345,6 +416,7 @@ public partial class ApiRequestPageViewModel : ViewModelBase
     partial void OnIsRequestInFlightChanged(bool value)
     {
         OnPropertyChanged(nameof(ShowResponsePlaceholderCard));
+        SendRequestCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnShowResponsePlaceholderChanged(bool value)
@@ -352,10 +424,12 @@ public partial class ApiRequestPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowResponsePlaceholderCard));
     }
 
-    [RelayCommand]
+    private bool CanSendRequest() => !IsRequestInFlight && !HasReplayHint;
+
+    [RelayCommand(CanExecute = nameof(CanSendRequest))]
     private async Task SendRequestAsync()
     {
-        if (IsRequestInFlight)
+        if (!CanSendRequest())
         {
             return;
         }
@@ -368,6 +442,8 @@ public partial class ApiRequestPageViewModel : ViewModelBase
         }
 
         var snapshot = BuildRequestSnapshot();
+        var recordHistory = !SkipHistoryOnce;
+        SkipHistoryOnce = false;
         var cancellationTokenSource = new CancellationTokenSource();
         lock (_requestLock)
         {
@@ -385,12 +461,19 @@ public partial class ApiRequestPageViewModel : ViewModelBase
             ApplyResponse(result.Response, result.IsSuccess);
             StatusMessage = result.Message;
 
-            if (!result.IsCanceled)
+            if (!result.IsCanceled && recordHistory)
             {
-                // AddHistoryAsync 返回裁剪后的最新列表，直接增量刷新，避免再全量回读历史文件
-                var history = await _storeService.AddHistoryAsync(snapshot, result.Response, CancellationToken.None);
-                _allHistoryItems = history.Select(ToHistoryItemViewModel).ToList();
-                ApplyHistoryFilter();
+                try
+                {
+                    var history = await _storeService.AddHistoryAsync(snapshot, result.Response, CancellationToken.None);
+                    _allHistoryItems = history.Select(ToHistoryItemViewModel).ToList();
+                    ApplyHistoryFilter();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    StatusMessage = $"{result.Message} 历史记录写入失败。";
+                    _messageService.SendMessage(StatusMessage);
+                }
             }
 
             if (!result.IsSuccess && !result.IsCanceled)
@@ -480,10 +563,20 @@ public partial class ApiRequestPageViewModel : ViewModelBase
             return;
         }
 
+        _loadedHistory = null;
         SelectedMethod = item.Request.Method;
         RequestUrl = item.Request.Url;
-        ApplySnapshot(item.Request);
+        ApplySnapshot(item.Request, item.RequestBodyTruncated);
+        if (item.RequestBodyTruncated || item.Request.Headers.Any(h => h.ValueOmitted))
+        {
+            _loadedHistory = item;
+        }
+        WatchReplayRows();
         ApplyResponse(item.Response, item.Response?.StatusCode is not null && string.IsNullOrWhiteSpace(item.Response.ErrorMessage));
+        if (item.ResponseBodyTruncated)
+        {
+            ResponseBodyText += "\n\n（历史响应只保留了前 65536 个字符）";
+        }
         IsHistoryPaneOpen = false;
         StatusMessage = $"已载入 {item.Timestamp.ToLocalTime():yyyy-MM-dd HH:mm} 的请求记录。";
     }
@@ -527,6 +620,9 @@ public partial class ApiRequestPageViewModel : ViewModelBase
             return;
         }
 
+        _loadedHistory = null;
+        WatchReplayRows();
+        SkipHistoryOnce = false;
         SelectedMethod = "GET";
         RequestUrl = "https://";
         RequestBody = string.Empty;
@@ -571,18 +667,18 @@ public partial class ApiRequestPageViewModel : ViewModelBase
         return snapshot;
     }
 
-    private void ApplySnapshot(ApiRequestSnapshot snapshot)
+    private void ApplySnapshot(ApiRequestSnapshot snapshot, bool bodyTruncated)
     {
-        RequestBody = snapshot.BodyContent;
+        RequestBody = bodyTruncated ? string.Empty : snapshot.BodyContent;
         IgnoreSslErrors = snapshot.IgnoreSslErrors;
         SelectedBodyMode = snapshot.BodyMode;
 
         ResetCollection(QueryParameters, snapshot.QueryParameters.Select(ToViewModel));
         ResetCollection(Headers, snapshot.Headers.Select(ToViewModel));
 
-        var formFields = snapshot.FormFields.Count > 0
-            ? snapshot.FormFields
-            : ApiRequestExecutionService.ParseKeyValuePairs(snapshot.BodyContent);
+        var formFields = !bodyTruncated && IsFormBodyMode && snapshot.FormFields.Count == 0
+            ? ApiRequestExecutionService.ParseKeyValuePairs(snapshot.BodyContent)
+            : snapshot.FormFields;
         ResetCollection(FormFields, formFields.Select(ToViewModel));
 
         if (SelectedBodyMode is ApiRequestBodyModes.FormData or ApiRequestBodyModes.FormUrlEncoded)
@@ -701,6 +797,8 @@ public partial class ApiRequestPageViewModel : ViewModelBase
             TimestampText = FormatShanghaiTime(item.Timestamp),
             Request = item.Request,
             Response = response,
+            RequestBodyTruncated = item.RequestBodyTruncated,
+            ResponseBodyTruncated = item.ResponseBodyTruncated,
             StatusText = statusText,
             DurationText = response?.DurationMs > 0 ? $"{response.DurationMs} ms" : "-",
             SizeText = response?.SizeBytes > 0 ? FormatBytes(response.SizeBytes) : "-"

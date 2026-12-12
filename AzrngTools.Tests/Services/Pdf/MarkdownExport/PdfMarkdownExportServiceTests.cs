@@ -12,6 +12,30 @@ public class PdfMarkdownExportServiceTests
     private readonly AsposePdfProcessingService _service = new();
 
     [Fact]
+    public async Task MarkdownExport_Collision_PreservesOriginalDocumentAndUsesPairedImageDirectory()
+    {
+        var directory = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var source = Path.Combine(directory, "sample.pdf");
+            var image = Path.Combine(directory, "source.jpg");
+            WordExportFixtureBuilder.CreateJpeg(image);
+            WordExportFixtureBuilder.CreateStyledPdf(source, image);
+            var target = Path.Combine(directory, "sample.md");
+            await File.WriteAllTextAsync(target, "已有内容");
+            var result = await _service.ExportMarkdownAsync(new PdfMarkdownExportRequest(source, target, true));
+            Assert.True(result.IsSuccess, result.Message);
+            Assert.Equal("已有内容", await File.ReadAllTextAsync(target));
+            Assert.Equal(Path.Combine(directory, "sample(1).md"), result.Data!.OutputFilePath);
+            Assert.Contains("sample(1).assets/img-1.jpg", await File.ReadAllTextAsync(result.Data.OutputFilePath));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task MarkdownExport_ShouldRestoreHeadingBoldTableAndImage()
     {
         var tempDirectory = CreateTempDirectory();

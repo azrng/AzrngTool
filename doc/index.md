@@ -21,10 +21,10 @@ doc/
 | --- | --- | --- | --- | --- | --- |
 | app（应用框架） | 主窗口导航、更新、发布等跨模块架构 | — | [architecture](design/architecture.md) | 以代码为准 | in-review |
 | database | 数据库工作台 | [workbench](requirements/database/workbench.md) | [workbench](design/database/workbench.md) | 以代码为准 | in-review |
-| network | 接口调试 | [api-debug](requirements/network/api-debug.md) | [api-debug](design/network/api-debug.md) | 以代码为准 | in-review |
+| network | 接口调试 | [api-debug](requirements/network/api-debug.md) | [api-debug](design/network/api-debug.md) | [CON-NETWORK-001](contracts/network.md) | in-review |
 | pdf | PDF 管理（分割 / 转 Word） | [management](requirements/pdf/management.md) | [management](design/pdf/management.md) | 以代码为准 | in-review |
-| pdf | PDF 导出 Markdown（三级标题 / 表格 / 图片导出） | [to-markdown](requirements/pdf/to-markdown.md) | [to-markdown](design/pdf/to-markdown.md) | 以代码为准 | in-review |
-| word | Word 转 Markdown（docx → md，图片导出） | [to-markdown](requirements/word/to-markdown.md) | [to-markdown](design/word/to-markdown.md) | 以代码为准 | in-review |
+| pdf | PDF 导出 Markdown（三级标题 / 表格 / 图片导出） | [to-markdown](requirements/pdf/to-markdown.md) | [to-markdown](design/pdf/to-markdown.md) | [CON-PDF-001](contracts/pdf.md) | in-review |
+| word | Word 转 Markdown（docx → md，图片导出） | [to-markdown](requirements/word/to-markdown.md) | [to-markdown](design/word/to-markdown.md) | [CON-WORD-001](contracts/word.md) | in-review |
 | image | 图片无损压缩（PNG 无损重编码，输出源目录 compressed 子目录） | [compress](requirements/image/compress.md) | [compress](design/image/compress.md) | 以代码为准 | approved |
 | generation | 生成与加密工具组（10 页） | [tools](requirements/generation/tools.md) | [tools](design/generation/tools.md) | 以代码为准 | in-review |
 | encode | 编码 / 解码工具组（9 页） | [tools](requirements/encode/tools.md) | [tools](design/encode/tools.md) | 以代码为准 | in-review |

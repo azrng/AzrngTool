@@ -14,6 +14,8 @@ public sealed class ApiRequestKeyValueItem
 {
     public string Name { get; set; } = string.Empty;
     public string Value { get; set; } = string.Empty;
+    /// <summary>历史副本已移除此请求头的凭证值，回放时需要重新填写。</summary>
+    public bool ValueOmitted { get; set; }
 }
 
 public sealed class ApiRequestSnapshot
@@ -87,6 +89,10 @@ public sealed class ApiRequestExecutionResult
 
 public sealed class ApiRequestHistoryItem
 {
+    /// <summary>请求正文仅保存预览，不能作为可重发的正文。</summary>
+    public bool RequestBodyTruncated { get; set; }
+    /// <summary>响应预览省略了超出容量上限的内容。</summary>
+    public bool ResponseBodyTruncated { get; set; }
     public string Id { get; set; } = string.Empty;
     public DateTime Timestamp { get; set; }
     public ApiRequestSnapshot Request { get; set; } = new();

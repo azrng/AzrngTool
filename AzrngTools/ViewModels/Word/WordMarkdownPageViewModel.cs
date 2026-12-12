@@ -22,6 +22,7 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
 
     // 构造恢复期间的属性赋值会再次触发 OnXxxChanged，置位跳过保存提交避免恢复即回写
     private bool _isRestoring;
+    private bool _overwriteMarkdownOnce;
 
     public WordMarkdownPageViewModel(
         IWordToMarkdownService wordToMarkdownService,
@@ -136,9 +137,11 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
             return;
         }
 
+        _overwriteMarkdownOnce = false;
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "导出 Markdown 文件",
+            ShowOverwritePrompt = true,
             DefaultExtension = "md",
             SuggestedFileName = BuildSuggestedFileName(),
             FileTypeChoices =
@@ -148,7 +151,11 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
             ]
         });
 
-        OutputPath = file?.Path.LocalPath ?? OutputPath;
+        if (file is not null)
+        {
+            OutputPath = file.Path.LocalPath;
+            _overwriteMarkdownOnce = File.Exists(OutputPath);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanOperate))]
@@ -167,10 +174,13 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
 
         await RunBusyAsync("正在转换为 Markdown...", async () =>
         {
+            // 保存对话框的覆盖确认仅适用于此次导出，重试或下次打开页面均重新避让。
+            var overwrite = _overwriteMarkdownOnce;
+            _overwriteMarkdownOnce = false;
             var result = await _wordToMarkdownService.ConvertAsync(new WordMarkdownConvertRequest(
                 CurrentFile.FilePath,
                 OutputPath,
-                ExportImages));
+                ExportImages, overwrite));
             HandleResult(result, value =>
             {
                 PreviewText = value.Markdown;
@@ -270,6 +280,7 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
 
     partial void OnCurrentFileChanged(WordLoadedFileSummary? value)
     {
+        _overwriteMarkdownOnce = false;
         OnPropertyChanged(nameof(HasFile));
         OnPropertyChanged(nameof(CanOperate));
         OnPropertyChanged(nameof(FileName));
@@ -280,6 +291,7 @@ public partial class WordMarkdownPageViewModel : ViewModelBase
 
     partial void OnOutputPathChanged(string value)
     {
+        _overwriteMarkdownOnce = false;
         if (_isRestoring)
         {
             return;

@@ -11,6 +11,93 @@ public class WordToMarkdownServiceTests
     private readonly WordToMarkdownService _service = new();
 
     [Fact]
+    public async Task Convert_ConcurrentExports_PreserveExistingMarkdownAndAssetDirectories()
+    {
+        var directory = CreateTempDirectory();
+        try
+        {
+            var input = Path.Combine(directory, "报告.docx");
+            var output = Path.Combine(directory, "报告.md");
+            WordMarkdownFixtureBuilder.CreateDocxWithImage(input);
+            await File.WriteAllTextAsync(output, "手工修改");
+            Directory.CreateDirectory(Path.Combine(directory, "报告(1).assets"));
+
+            var request = new WordMarkdownConvertRequest(input, output, true);
+            var results = await Task.WhenAll(_service.ConvertAsync(request), _service.ConvertAsync(request));
+
+            Assert.Equal("手工修改", await File.ReadAllTextAsync(output));
+            Assert.All(results, result => Assert.True(result.IsSuccess, result.Message));
+            Assert.Equal(new[] { "报告(2).md", "报告(3).md" },
+                results.Select(result => Path.GetFileName(result.Data!.OutputFilePath)).Order().ToArray());
+            foreach (var result in results)
+            {
+                var data = result.Data!;
+                var assets = Path.GetFileNameWithoutExtension(data.OutputFilePath) + ".assets";
+                Assert.Equal(assets, data.AssetsDirectoryName);
+                Assert.Contains(assets + "/", Uri.UnescapeDataString(data.Markdown));
+                Assert.Single(Directory.GetFiles(Path.Combine(directory, assets)));
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task Convert_ConfirmedOverwrite_PublishesNewImagesAndPreservesExistingAssets()
+    {
+        var directory = CreateTempDirectory();
+        try
+        {
+            var input = Path.Combine(directory, "sample.docx");
+            var output = Path.Combine(directory, "sample.md");
+            WordMarkdownFixtureBuilder.CreateDocxWithImage(input);
+            await File.WriteAllTextAsync(output, "旧正文");
+            var oldAssets = Directory.CreateDirectory(Path.Combine(directory, "sample.assets"));
+            var oldImage = Path.Combine(oldAssets.FullName, "edited.png");
+            await File.WriteAllTextAsync(oldImage, "手工配图");
+            var result = await _service.ConvertAsync(new WordMarkdownConvertRequest(input, output, true, OverwriteExisting: true));
+            Assert.True(result.IsSuccess, result.Message);
+            Assert.Equal(output, result.Data!.OutputFilePath);
+            Assert.Equal("sample(1).assets", result.Data.AssetsDirectoryName);
+            Assert.Equal("手工配图", await File.ReadAllTextAsync(oldImage));
+            var markdown = await File.ReadAllTextAsync(output);
+            Assert.DoesNotContain("旧正文", markdown);
+            Assert.Contains("sample(1).assets/", Uri.UnescapeDataString(markdown));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task Convert_LockedMarkdown_RetainsOriginalAndRollsBackNewAssets()
+    {
+        var directory = CreateTempDirectory();
+        try
+        {
+            var input = Path.Combine(directory, "locked.docx");
+            var output = Path.Combine(directory, "locked.md");
+            WordMarkdownFixtureBuilder.CreateDocxWithImage(input);
+            await File.WriteAllTextAsync(output, "原内容");
+            using (File.Open(output, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                var result = await _service.ConvertAsync(new(input, output, true, OverwriteExisting: true));
+                Assert.False(result.IsSuccess);
+            }
+            Assert.Equal("原内容", await File.ReadAllTextAsync(output));
+            Assert.Empty(Directory.GetDirectories(directory));
+            Assert.Equal(2, Directory.GetFiles(directory).Length);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task Convert_StyledDocx_ShouldMapHeadingsInlineFormatsAndTable()
     {
         var tempDirectory = CreateTempDirectory();

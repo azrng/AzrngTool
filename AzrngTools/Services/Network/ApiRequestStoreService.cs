@@ -13,10 +13,11 @@ public sealed partial class ApiRequestStoreService : IApiRequestStoreService, IS
     private readonly SemaphoreSlim _mutex = new(1, 1);
     private readonly string _filePath;
 
-    public ApiRequestStoreService()
+    public ApiRequestStoreService() : this(GetStoreFilePath())
     {
-        _filePath = GetStoreFilePath();
     }
+
+    internal ApiRequestStoreService(string filePath) => _filePath = filePath;
 
     public async Task<IReadOnlyList<ApiRequestHistoryItem>> GetHistoryAsync(CancellationToken cancellationToken)
     {
@@ -32,13 +33,7 @@ public sealed partial class ApiRequestStoreService : IApiRequestStoreService, IS
         try
         {
             var store = await LoadStoreCoreAsync(cancellationToken);
-            store.HistoryItems.Insert(0, new ApiRequestHistoryItem
-            {
-                Id = Guid.NewGuid().ToString("N"),
-                Timestamp = DateTime.UtcNow,
-                Request = TruncateRequest(request),
-                Response = TruncateResponse(response)
-            });
+            store.HistoryItems.Insert(0, CreateHistoryItem(request, response));
 
             if (store.HistoryItems.Count > MaxHistoryCount)
             {
@@ -115,10 +110,20 @@ public sealed partial class ApiRequestStoreService : IApiRequestStoreService, IS
 
             var json = await File.ReadAllTextAsync(_filePath, cancellationToken);
             // 反序列化 50 条历史是 CPU 重活，移到线程池执行避免占用调用方（UI）线程
-            return await Task.Run(() =>
+            var store = await Task.Run(() =>
                 JsonSerializer.Deserialize(json, ApiRequestJsonContext.Default.ApiRequestToolStore) ?? new ApiRequestToolStore(), cancellationToken);
+            var changed = false;
+            foreach (var item in store.HistoryItems)
+            {
+                changed |= ProtectHistoryItem(item);
+            }
+            if (changed)
+            {
+                await SaveStoreCoreAsync(store, cancellationToken);
+            }
+            return store;
         }
-        catch (Exception ex)
+        catch (JsonException ex)
         {
             AppLog.LogError($"加载接口调试历史记录失败: {ex.Message}\n{ex.GetExceptionAndStack()}");
             return new ApiRequestToolStore();
@@ -141,38 +146,93 @@ public sealed partial class ApiRequestStoreService : IApiRequestStoreService, IS
         File.Move(tempFilePath, _filePath, true);
     }
 
-    /// <summary>
-    /// 把超大的请求体截断到入库上限；快照由每次请求新建，就地截断不影响其他持有者。
-    /// </summary>
-    private static ApiRequestSnapshot TruncateRequest(ApiRequestSnapshot request)
+    // 历史与当前工作台的快照相互独立，脱敏或截断不能改变刚发出的请求及当前响应。
+    private static ApiRequestHistoryItem CreateHistoryItem(ApiRequestSnapshot request, ApiResponseSnapshot? response)
     {
-        request.BodyContent = TruncateBody(request.BodyContent);
-        return request;
-    }
-
-    /// <summary>
-    /// 把超大响应体截断到入库上限；状态与头部等元数据原样保留。
-    /// </summary>
-    private static ApiResponseSnapshot? TruncateResponse(ApiResponseSnapshot? response)
-    {
-        if (response is null)
+        var item = new ApiRequestHistoryItem
         {
-            return null;
-        }
-
-        response.Content = TruncateBody(response.Content);
-        return response;
+            Id = Guid.NewGuid().ToString("N"),
+            Timestamp = DateTime.UtcNow,
+            Request = new ApiRequestSnapshot
+            {
+                Method = request.Method, Url = request.Url, BodyMode = request.BodyMode,
+                BodyContent = request.BodyMode == ApiRequestBodyModes.None ? string.Empty : request.BodyContent,
+                IgnoreSslErrors = request.IgnoreSslErrors, QueryParameters = request.QueryParameters.Select(CopyParameter).ToList(),
+                FormFields = request.BodyMode is ApiRequestBodyModes.FormData or ApiRequestBodyModes.FormUrlEncoded
+                    ? request.FormFields.Select(CopyParameter).ToList() : [],
+                Headers = request.Headers.Select(CopyParameter).ToList()
+            },
+            Response = response is null ? null : new ApiResponseSnapshot
+            {
+                StatusCode = response.StatusCode, SizeBytes = response.SizeBytes, DurationMs = response.DurationMs,
+                Content = response.Content, ErrorMessage = response.ErrorMessage, FinalUrl = response.FinalUrl,
+                RequestSummary = response.RequestSummary,
+                Headers = response.Headers.Select(h => new ApiResponseHeader { Name = h.Name, Value = h.Value }).ToList()
+            }
+        };
+        ProtectHistoryItem(item);
+        return item;
     }
 
-    private static string TruncateBody(string body)
+    private static ApiRequestKeyValueItem CopyParameter(ApiRequestKeyValueItem row) =>
+        new() { Name = row.Name, Value = row.Value, ValueOmitted = row.ValueOmitted };
+
+    // 旧记录的截断提示位于第 65536 个字符之后，统一截取前缀即可移除旧提示并补上独立标记。
+    private static bool ProtectHistoryItem(ApiRequestHistoryItem item)
     {
-        if (body.Length <= MaxStoredBodyLength)
+        var changed = false;
+        var request = item.Request;
+        foreach (var header in request.Headers)
         {
-            return body;
+            if (IsCredentialHeader(header.Name) && !string.IsNullOrEmpty(header.Value))
+            {
+                header.Value = string.Empty;
+                header.ValueOmitted = true;
+                changed = true;
+            }
         }
-
-        return string.Concat(body.AsSpan(0, MaxStoredBodyLength), $"\n\n--- 内容过大（原始 {body.Length} 字符），入库时已截断 ---");
+        if (request.BodyMode == ApiRequestBodyModes.None && (request.BodyContent.Length > 0 || item.RequestBodyTruncated))
+        {
+            // 旧版也保存过未启用的编辑框，空正文请求回放时无需补填这些内容。
+            request.BodyContent = string.Empty;
+            item.RequestBodyTruncated = false;
+            changed = true;
+        }
+        else if (request.BodyContent.Length > MaxStoredBodyLength)
+        {
+            request.BodyContent = request.BodyContent[..MaxStoredBodyLength];
+            request.FormFields.Clear();
+            item.RequestBodyTruncated = true;
+            changed = true;
+        }
+        if (item.Response is not { } response)
+        {
+            return changed;
+        }
+        foreach (var header in response.Headers)
+        {
+            if (IsCredentialHeader(header.Name) && header.Value != "[已隐去]")
+            {
+                header.Value = "[已隐去]";
+                changed = true;
+            }
+        }
+        if (response.Content.Length > MaxStoredBodyLength)
+        {
+            response.Content = response.Content[..MaxStoredBodyLength];
+            item.ResponseBodyTruncated = true;
+            changed = true;
+        }
+        return changed;
     }
+
+    private static readonly HashSet<string> CredentialHeaders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie", "X-Api-Key", "Api-Key", "X-Auth-Token"
+    };
+
+    private static bool IsCredentialHeader(string name) =>
+        !string.IsNullOrWhiteSpace(name) && CredentialHeaders.Contains(name.Trim());
 
     private static string GetStoreFilePath()
     {

@@ -4,7 +4,7 @@ doc_type: design
 module: network
 feature: api-debug
 status: in-review
-last_updated: 2026-09-12
+last_updated: 2026-12-12
 related:
   - doc/requirements/network/api-debug.md
 ---
@@ -21,7 +21,7 @@ related:
 
 ## 契约引用
 
-- 请求与历史的数据结构以 `Models/Network/ApiRequestModels.cs` 为最终事实来源，本文不复制完整字段表。
+- 历史存储和回填使用 [CON-NETWORK-001](../../contracts/network.md)，字段定义以代码为准。
 
 ## 技术设计
 
@@ -42,7 +42,7 @@ related:
 ApiRequestExecutionService.SendAsync(快照, CancellationToken)
         ↓ 执行结果（状态码 / 耗时 / 响应体 / 错误）
 ApiRequestPageViewModel 回填响应区
-        ↓ 请求完成
+        ↓ 请求完成且允许记录本次历史
 ApiRequestStoreService 追加历史 → 本地 JSON 落盘
 ```
 
@@ -69,6 +69,8 @@ ApiRequestStoreService 追加历史 → 本地 JSON 落盘
 
 ## 交互与异常
 
+历史保存请求和响应的独立副本。首次读取旧记录时，沿用现有条目的 ID 和时间，在同一互斥锁下将已知凭证头脱敏，并把旧正文末尾的截断提示转换为元数据。请求和响应的正文各保留前 65,536 个字符。回填截断请求时清空正文或表单并提示重新填写。截断响应只影响预览。选择“本次不记历史”跳过一次发送的历史写入。
+
 | 场景 | 处理 |
 | --- | --- |
 | URL 为空 / 非法 | 提示原因，不发起请求 |
@@ -78,7 +80,7 @@ ApiRequestStoreService 追加历史 → 本地 JSON 落盘
 | 历史超过 50 条 | 淘汰最旧条目 |
 | 历史文件损坏 | 从空历史重建，不阻塞页面 |
 
-历史复用：选择历史条目后将请求快照回填表单，用户可修改后再次发送。
+选择历史条目会回填表单。已隐去的凭证或不完整的正文须重新填写，随后才能发送。“本次不记历史”只作用于历史列表，独立的页面输入记忆仍会记录 URL。
 
 ## 验证方式
 

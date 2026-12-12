@@ -180,9 +180,6 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
     {
         // 版面分析（表格线聚类、图片提取）在复杂真实文档上耗时未知，整链路计时留档
         using var exportPerf = PerfLogScope.Start("PDF导出Markdown", Path.GetFileName(request.SourceFilePath));
-        var assetsDirectoryName = $"{Path.GetFileNameWithoutExtension(request.OutputFilePath)}.assets";
-        var outputDirectory = Path.GetDirectoryName(request.OutputFilePath) ?? string.Empty;
-        var assetsDirectory = Path.Combine(outputDirectory, assetsDirectoryName);
 
         using var pdf = UglyToad.PdfPig.PdfDocument.Open(request.SourceFilePath);
 
@@ -199,6 +196,7 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
             return PdfResultModel.Failure<PdfMarkdownExportResult>("该 PDF 无可提取文本（图片型/扫描件内容），暂不支持转换为 Markdown");
         }
 
+        using var output = MarkdownExportOutput.Reserve(request.OutputFilePath, request.OverwriteExisting);
         var bookmarksByPage = CollectHeadingBookmarks(pdf);
         var pageInputs = new List<PdfPageComposeInput>(pdf.NumberOfPages);
         var exportedImageCount = 0;
@@ -228,13 +226,9 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
                     var extension = block.Format == PdfImageFormat.Png ? "png" : "jpg";
                     var fileName = $"img-{++exportedImageCount}.{extension}";
                     // DocSharp 口径一致：只在确实有图片落盘时才创建 assets 目录
-                    if (!Directory.Exists(assetsDirectory))
-                    {
-                        Directory.CreateDirectory(assetsDirectory);
-                    }
-
-                    File.WriteAllBytes(Path.Combine(assetsDirectory, fileName), block.Bytes);
-                    imageRefs.Add(new PdfMarkdownImageRef(block, $"{assetsDirectoryName}/{fileName}"));
+                    Directory.CreateDirectory(output.StagedAssets);
+                    File.WriteAllBytes(Path.Combine(output.StagedAssets, fileName), block.Bytes);
+                    imageRefs.Add(new PdfMarkdownImageRef(block, $"{output.AssetsName}/{fileName}"));
                 }
             }
 
@@ -253,12 +247,12 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
         }
 
         var composeResult = PdfMarkdownComposer.Compose(pageInputs);
-        File.WriteAllText(request.OutputFilePath, composeResult.Markdown);
+        output.Publish(composeResult.Markdown, cancellationToken);
 
-        var result = new PdfMarkdownExportResult(request.OutputFilePath, composeResult.HeadingCount, exportedImageCount);
+        var result = new PdfMarkdownExportResult(output.FilePath, composeResult.HeadingCount, exportedImageCount);
         return PdfResultModel.Success(
             result,
-            $"Markdown 导出完成：{request.OutputFilePath}（标题 {result.HeadingCount} 个，图片 {result.ExportedImageCount} 张）");
+            $"Markdown 导出完成：{output.FilePath}（标题 {result.HeadingCount} 个，图片 {result.ExportedImageCount} 张）");
     }
 
     /// <summary>

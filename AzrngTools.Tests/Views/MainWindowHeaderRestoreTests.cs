@@ -42,6 +42,7 @@ internal sealed class CaptureApp : AzrngTools.App
 }
 
 // 头部还原回归：旧版两行标题 + 标语的结构与高度断言（T029 UrsaWindow 标题栏 52px 改造）
+[Collection("AvaloniaHeadlessRegression")]
 public class MainWindowHeaderRestoreTests
 {
     [Fact]
@@ -112,6 +113,7 @@ public class MainWindowHeaderRestoreTests
                 var rightGap = window.Width - closeRight;
                 Assert.True(rightGap >= 8, $"关闭按钮距窗口右缘应不小于 8px，实际 {rightGap:0.#}px");
             }
+            window.Close();
         }, CancellationToken.None);
     }
 }

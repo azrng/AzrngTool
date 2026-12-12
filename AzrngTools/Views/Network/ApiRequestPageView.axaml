@@ -119,7 +119,9 @@
 
                         <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource Space.10}">
                             <TextBlock Classes="section-title" Text="接口调试工作台" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Classes="metric-label" Text="可按需配置查询参数、请求头与请求体" VerticalAlignment="Center" />
+                            <CheckBox Grid.Column="1" Content="本次不记历史" IsChecked="{Binding SkipHistoryOnce}"
+                                      ToolTip.Tip="跳过本次请求和响应的历史记录。页面仍会记住输入的网址。" VerticalAlignment="Center"
+                                      IsEnabled="{Binding !IsRequestInFlight}" />
                             <TextBlock
                                 Grid.Column="2"
                                 Classes="api-request-status-inline"
@@ -156,6 +158,7 @@
                         <StackPanel Spacing="{StaticResource Space.4}">
                             <TextBlock Classes="section-title" Text="请求配置" />
                             <TextBlock Classes="section-copy" Text="参数、Header 和 Body 分区拆开，便于逐块核对输入并快速回放历史请求。" />
+                            <TextBlock Classes="section-copy" IsVisible="{Binding HasReplayHint}" Text="{Binding ReplayHint}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <TabControl
@@ -495,7 +498,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.10}">
                         <StackPanel Spacing="{StaticResource Space.4}">
                             <TextBlock Classes="section-title" Text="请求历史" />
-                            <TextBlock Classes="section-copy" Text="发送成功或失败后的请求都会保存在本地，方便切换、回放和继续调试。" />
+                            <TextBlock Classes="section-copy" Text="已知凭证头会隐去。网址和正文按原文记录，发送前可勾选“本次不记历史”。" />
                         </StackPanel>
 
                         <Button
@@ -526,7 +529,7 @@
                     <Border Grid.Row="3" Classes="api-request-empty" IsVisible="{Binding ShowHistoryEmptyPlaceholder}">
                         <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource Space.8}">
                             <TextBlock Classes="metric-label" Text="还没有请求历史" />
-                            <TextBlock Grid.Row="1" Classes="section-copy" Text="发送一次请求后，记录会自动保存在本机，方便回放。" />
+                            <TextBlock Grid.Row="1" Classes="section-copy" Text="开启历史记录时，发送后的请求会显示在这里。" />
                             <Button
                                 Grid.Row="2"
                                 Command="{Binding SendRequestCommand}"
@@ -581,6 +584,7 @@
                                             </Grid>
 
                                             <WrapPanel Grid.Row="2" Classes="tool-actions">
+                                                <TextBlock Classes="metric-label" VerticalAlignment="Center" Text="{Binding ReplayStatus}" />
                                                 <Button
                                                     Command="{ReflectionBinding #RootPage.DataContext.LoadHistoryItemCommand}"
                                                     CommandParameter="{Binding}"

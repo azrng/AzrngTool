@@ -4,7 +4,7 @@ doc_type: design
 module: pdf
 feature: to-markdown
 status: in-review
-last_updated: 2026-11-23
+last_updated: 2026-12-12
 related:
   - doc/requirements/pdf/to-markdown.md
   - doc/design/pdf/management.md
@@ -23,7 +23,7 @@ related:
 
 ## 契约引用
 
-- 请求 / 结果模型以 `Models/Pdf/` 下类型为最终事实来源（与 `DES-PDF-001` 同口径，本模块无跨模块契约，不立 CON- 编号，以代码为准）。
+- 导出请求使用 [CON-PDF-001](../../contracts/pdf.md)，结果模型以对应模块代码为准。
 
 ## 技术设计
 
@@ -97,6 +97,8 @@ loading：复用左列处理状态进度条；error：处理状态区与消息�
 ```
 
 ## 交互与异常
+
+正文与配图先写入目标盘的临时目录。默认避开同名 Markdown 和配图目录，为正文和配图选择相同编号。系统保存对话框确认覆盖仅对本次选择的正文有效。已有配图目录保留，新图片使用独立目录，正文发布成功后引用新目录。
 
 | 场景 | 处理 |
 | --- | --- |

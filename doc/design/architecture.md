@@ -4,7 +4,7 @@ doc_type: design
 module: app
 feature: architecture
 status: in-review
-last_updated: 2026-09-12
+last_updated: 2026-12-12
 related:
   - doc/design/index.md
   - doc/requirements/index.md
@@ -26,6 +26,8 @@ related:
 - AOT 状态（2026-09-15）：Native AOT 暂缓，恢复步骤见 [publish-aot](publish-aot.md)。恢复 AOT 时 JSON 持久化须统一走源生成序列化上下文，不使用反射序列化；依赖运行时代码生成的能力（如 XSLT 转换）在 AOT 版本不可用，由页面明确提示。
 
 ## 应用壳与导航
+
+Ctrl+K 展开侧栏并聚焦搜索。输入只更新候选，方向键选择，回车或点击后切换工具。Esc 取消时回到先前聚焦的控件。搜索期间保持当前页面实例、编辑内容和会话存档。
 
 ```text
 MainWindow（主窗口）

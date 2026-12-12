@@ -37,7 +37,7 @@ dotnet run --project ShellProto.csproj
 ## 与主工程的差异（原型约束所致）
 
 - 常用入口（主页按钮统计卡片中的 home 图标按钮保留占位，但无跳转逻辑）。
-- 搜索只更新计数文案，不过滤导航树。
+- 搜索使用模拟菜单。按 Ctrl+K 可展开侧栏并聚焦，输入只更新候选，上下键移动高亮，回车或点击后更新内容区标题，Esc 取消。
 - 内容区为静态占位页，不接入 ViewLocator 与页面缓存。
 - 设计令牌仅拷贝应用壳所需键；确认后回填仍以主工程 `design-system.yaml` 与 `DesignTokens.axaml` 为准。
 

@@ -30,6 +30,16 @@ public partial class ApiRequestHistoryItemViewModel : ViewModelBase
     public required string TimestampText { get; init; }
     public required ApiRequestSnapshot Request { get; init; }
     public ApiResponseSnapshot? Response { get; init; }
+    public bool RequestBodyTruncated { get; init; }
+    public bool ResponseBodyTruncated { get; init; }
+
+    public string ReplayStatus => (Request.Headers.Any(h => h.ValueOmitted), RequestBodyTruncated) switch
+    {
+        (true, true) => "需补填凭证和正文",
+        (true, false) => "需补填凭证",
+        (false, true) => "需补全正文",
+        _ => "可完整重发"
+    };
 
     [ObservableProperty]
     private string _statusText = string.Empty;

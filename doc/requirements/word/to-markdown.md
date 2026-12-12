@@ -4,7 +4,7 @@ doc_type: requirement
 module: word
 feature: to-markdown
 status: in-review
-last_updated: 2026-11-23
+last_updated: 2026-12-12
 related:
   - doc/design/word/to-markdown.md
 ---
@@ -62,6 +62,8 @@ related:
 本机单用户使用，不引入权限控制；仅读写用户指定的本地文件与输出目录。
 
 ## 边界场景与异常
+
+- 同名时默认另存为带序号的 Markdown，成功提示给出实际路径。需要替换正文时，在输出文件选择器中选中原文件并确认覆盖。并行导出和重试均应保护已有文件。
 
 - 源文件不存在、扩展名不是 .docx 时，给出具体原因且不进入转换；
 - 输出路径为空时提示，不进入转换；
