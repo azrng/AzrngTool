@@ -1,7 +1,7 @@
 ---
 rule_id: infrastructure-agents
-version: 3.21.1
-last_updated: 2026-11-20
+version: 3.38.1
+last_updated: 2026-12-11
 dependencies: [agents-root]
 ---
 
