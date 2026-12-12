@@ -32,6 +32,7 @@
     </u:UrsaWindow.LeftContent>
     <u:UrsaWindow.TitleBarContent>
         <Button x:Name="TitleSearchButton" Classes="shell-action shell-title-search" Click="OnSearchButtonClick"
+                GettingFocus="OnTitleSearchGettingFocus"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
                 AutomationProperties.Name="搜索工具，Ctrl+K">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space.8}">

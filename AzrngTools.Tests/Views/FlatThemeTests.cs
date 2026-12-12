@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -40,8 +39,16 @@ public class FlatThemeTests
             var titleSearch = Assert.Single(window.GetVisualDescendants().OfType<Button>(),
                 button => button.Name == "TitleSearchButton");
             var sidebarSearch = window.FindControl<TextBox>("SidebarSearchBox")!;
+            void ClickTitleSearch()
+            {
+                var center = new Point(titleSearch.Bounds.Width / 2, titleSearch.Bounds.Height / 2);
+                var point = titleSearch.TranslatePoint(center, window)!.Value;
+                window.MouseDown(point, MouseButton.Left);
+                window.MouseUp(point, MouseButton.Left);
+            }
+
             vm.IsSidebarCollapsed = true;
-            titleSearch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            ClickTitleSearch();
             Assert.True(sidebarSearch.IsFocused);
 
             var json = Assert.Single(home.GetVisualDescendants().OfType<Button>(),
@@ -53,14 +60,21 @@ public class FlatThemeTests
             editor.Text = "{\"status\": true}";
             Assert.Equal(Color.Parse("#2753A8"), HighlightColor(editor, "FieldName"));
 
-            editor.TextArea.Focus();
-            titleSearch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(editor.TextArea.Focus());
+            ClickTitleSearch();
             Assert.True(sidebarSearch.IsFocused);
             sidebarSearch.Text = "PDF";
+            ClickTitleSearch();
             sidebarSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
             Assert.True(editor.TextArea.IsFocused);
             Assert.Equal("", sidebarSearch.Text);
             Assert.Equal("{\"status\": true}", editor.Text);
+
+            Assert.True(titleSearch.Focus(NavigationMethod.Tab));
+            titleSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+            Assert.True(sidebarSearch.IsFocused);
+            sidebarSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
+            Assert.True(titleSearch.IsFocused);
 
             app.RequestedThemeVariant = ThemeVariant.Dark;
             Dispatcher.UIThread.RunJobs();

@@ -66,6 +66,15 @@ namespace AzrngTools.Views
 
         private IInputElement? _searchReturnFocus;
 
+        private void OnTitleSearchGettingFocus(object? sender, FocusChangingEventArgs e)
+        {
+            // 点击时由搜索流程直接接管焦点，取消搜索后才能回到点击前的控件。
+            if (e.NavigationMethod == NavigationMethod.Pointer)
+            {
+                e.TryCancel();
+            }
+        }
+
         private void OnSearchButtonClick(object? sender, RoutedEventArgs e) => FocusSidebarSearch();
 
         private void FocusSidebarSearch()
