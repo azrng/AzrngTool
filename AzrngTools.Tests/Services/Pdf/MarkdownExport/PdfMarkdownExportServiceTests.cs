@@ -61,7 +61,7 @@ public class PdfMarkdownExportServiceTests
                 .Split('\n')
                 .First(line => line.Contains("报告标题"));
             Assert.StartsWith("# ", headingLine.TrimStart());
-            Assert.Contains("**加粗正文行**", markdown);
+            Assert.Single(markdown.Split('\n'), line => line.Trim() == "**加粗正文行**");
             Assert.Contains("| 单元格A1 | 单元格B1 |", markdown);
             Assert.Contains("| --- | --- |", markdown);
             Assert.Contains("![图1](styled.assets/img-1.jpg)", markdown);
@@ -112,9 +112,9 @@ public class PdfMarkdownExportServiceTests
         try
         {
             var sourcePdf = Path.Combine(tempDirectory, "styled.pdf");
-            var jpegPath = Path.Combine(tempDirectory, "pic.jpg");
-            WordExportFixtureBuilder.CreateJpeg(jpegPath);
-            WordExportFixtureBuilder.CreateStyledPdf(sourcePdf, jpegPath);
+            var pngPath = Path.Combine(tempDirectory, "pic.png");
+            WordExportFixtureBuilder.CreatePng(pngPath);
+            WordExportFixtureBuilder.CreateStyledPdf(sourcePdf, pngPath);
             var outputMd = Path.Combine(tempDirectory, "styled.md");
 
             var result = await _service.ExportMarkdownAsync(new PdfMarkdownExportRequest(sourcePdf, outputMd, ExportImages: false));
@@ -125,6 +125,8 @@ public class PdfMarkdownExportServiceTests
 
             var markdown = await File.ReadAllTextAsync(outputMd);
             Assert.DoesNotContain("![", markdown);
+            Assert.Contains("# **报告标题**", markdown);
+            Assert.Contains("| 单元格A1 | 单元格B1 |", markdown);
         }
         finally
         {
@@ -158,6 +160,69 @@ public class PdfMarkdownExportServiceTests
         }
     }
 
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 2)]
+    public async Task MarkdownExport_MixedPdf_ShouldKeepSparseTextAndOriginalPageNumbers(bool exportImages, int expectedImageCount)
+    {
+        var tempDirectory = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(tempDirectory, "mixed.pdf");
+            var image = Path.Combine(tempDirectory, "scan.jpg");
+            var output = Path.Combine(tempDirectory, "mixed.md");
+            WordExportFixtureBuilder.CreateJpeg(image);
+            WordExportFixtureBuilder.CreateMixedPdf(source, image);
+
+            var result = await _service.ExportMarkdownAsync(new(source, output, exportImages));
+
+            Assert.True(result.IsSuccess, result.Message);
+            Assert.Equal(new[] { 1, 3 }, result.Data!.PagesWithoutText);
+            Assert.Equal(expectedImageCount, result.Data.ExportedImageCount);
+            var markdown = await File.ReadAllTextAsync(output);
+            Assert.Contains("可提取正文", markdown);
+            Assert.Contains("<!-- 第 1 页：无可提取文字 -->", markdown);
+            Assert.Contains("<!-- 第 2 页 -->", markdown);
+            Assert.Contains("<!-- 第 3 页：无可提取文字 -->", markdown);
+            var assetsDirectory = Path.Combine(tempDirectory, "mixed.assets");
+            Assert.Equal(exportImages, Directory.Exists(assetsDirectory));
+            if (exportImages)
+            {
+                Assert.Equal(2, Directory.GetFiles(assetsDirectory, "*.jpg").Length);
+            }
+        }
+        finally
+        {
+            Directory.Delete(tempDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task MarkdownExport_TwoColumnPdf_ShouldKeepReadingOrderAndParagraphsSeparate()
+    {
+        var tempDirectory = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(tempDirectory, "columns.pdf");
+            var output = Path.Combine(tempDirectory, "columns.md");
+            WordExportFixtureBuilder.CreateTwoColumnPdf(source, includeTable: true);
+
+            var result = await _service.ExportMarkdownAsync(new(source, output, ExportImages: false));
+
+            Assert.True(result.IsSuccess, result.Message);
+            var lines = await File.ReadAllLinesAsync(output);
+            Assert.Equal(new[]
+            {
+                "左栏第一行", "左栏第二行", "左栏第三行", "右栏第一行", "右栏第二行", "右栏第三行",
+                "| 单元格A1 | 单元格B1 |", "| --- | --- |", "| 单元格A2 | 单元格B2 |"
+            }, lines.Where(line => !string.IsNullOrWhiteSpace(line)).ToArray());
+        }
+        finally
+        {
+            Directory.Delete(tempDirectory, true);
+        }
+    }
+
     [Fact]
     public async Task MarkdownExport_ImageOnlyPdf_ShouldFailWithoutOutputFile()
     {
@@ -176,6 +241,7 @@ public class PdfMarkdownExportServiceTests
             Assert.False(result.IsSuccess);
             Assert.Contains("无可提取文本", result.Message);
             Assert.False(File.Exists(outputMd));
+            Assert.False(Directory.Exists(Path.Combine(tempDirectory, "scan.assets")));
         }
         finally
         {

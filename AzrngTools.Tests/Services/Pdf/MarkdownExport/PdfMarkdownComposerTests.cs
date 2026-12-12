@@ -220,7 +220,7 @@ public class PdfMarkdownComposerTests
         Assert.Equal(1, result.HeadingCount);
         Assert.Contains("# 章节标题", result.Markdown);
         // 行距 5pt ≤ 行高 ×0.9，两行合并为一段；中文衔接不加空格
-        Assert.Contains("第一段同段续行", result.Markdown);
+        Assert.Single(result.Markdown.Split('\n'), line => line.Trim() == "第一段同段续行");
         Assert.Contains("![图1](文档.assets/img-1.png)", result.Markdown);
         Assert.Contains("<!-- 第 2 页 -->", result.Markdown);
         Assert.Contains("第二页正文", result.Markdown);

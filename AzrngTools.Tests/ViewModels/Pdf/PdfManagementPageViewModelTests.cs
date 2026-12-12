@@ -116,6 +116,18 @@ public class PdfManagementPageViewModelTests
     }
 
     [Fact]
+    public async Task ExportMarkdownCommand_ShouldReportPagesWithoutText()
+    {
+        var service = new FakePdfProcessingService { PagesWithoutText = [1, 3] };
+        var viewModel = new PdfManagementPageViewModel(service, new TestMessageService(), TestPageInputStores.Create());
+        await viewModel.LoadPdfAsync("C:\\tmp\\mixed.pdf");
+
+        await viewModel.ExportMarkdownCommand.ExecuteAsync(null);
+
+        Assert.Contains("2 页无可提取文字（第 1、3 页）", viewModel.StatusText);
+    }
+
+    [Fact]
     public async Task ExportMarkdownCommand_ShouldReportStatisticsOnSuccess()
     {
         var viewModel = new PdfManagementPageViewModel(new FakePdfProcessingService(), new TestMessageService(), TestPageInputStores.Create())
@@ -136,6 +148,7 @@ public class PdfManagementPageViewModelTests
         public TimeSpan Delay { get; set; }
 
         public bool ReturnSuccessfulNullMetadata { get; set; }
+        public IReadOnlyList<int> PagesWithoutText { get; init; } = [];
 
         public string LicenseStatusText => "评估模式";
 
@@ -182,7 +195,10 @@ public class PdfManagementPageViewModelTests
             CancellationToken cancellationToken = default)
         {
             await DelayIfNeeded(cancellationToken);
-            return ResultModel<PdfMarkdownExportResult>.Success(new PdfMarkdownExportResult(request.OutputFilePath, 2, 1));
+            return ResultModel<PdfMarkdownExportResult>.Success(new PdfMarkdownExportResult(request.OutputFilePath, 2, 1)
+            {
+                PagesWithoutText = PagesWithoutText
+            });
         }
 
         private async Task DelayIfNeeded(CancellationToken cancellationToken)

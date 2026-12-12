@@ -58,17 +58,7 @@ internal static class WordExportFixtureBuilder
         graphics.DrawString("正文第一行", new XFont("DengXian", 11), XBrushes.Black, 40, 100);
         graphics.DrawString("加粗正文行", new XFont("DengXian", 11, XFontStyleEx.Bold), XBrushes.Black, 40, 120);
 
-        var pen = XPens.Black;
-        graphics.DrawLine(pen, 40, 160, 300, 160);
-        graphics.DrawLine(pen, 40, 200, 300, 200);
-        graphics.DrawLine(pen, 40, 240, 300, 240);
-        graphics.DrawLine(pen, 40, 160, 40, 240);
-        graphics.DrawLine(pen, 170, 160, 170, 240);
-        graphics.DrawLine(pen, 300, 160, 300, 240);
-        graphics.DrawString("单元格A1", new XFont("DengXian", 11), XBrushes.Black, 50, 185);
-        graphics.DrawString("单元格B1", new XFont("DengXian", 11), XBrushes.Black, 180, 185);
-        graphics.DrawString("单元格A2", new XFont("DengXian", 11), XBrushes.Black, 50, 225);
-        graphics.DrawString("单元格B2", new XFont("DengXian", 11), XBrushes.Black, 180, 225);
+        DrawTable(graphics, top: 160);
 
         using var image = XImage.FromFile(jpegPath);
         graphics.DrawImage(image, 320, 40, 80, 60);
@@ -95,7 +85,7 @@ internal static class WordExportFixtureBuilder
     /// <summary>
     /// 生成双栏单页 PDF：左右两栏各三行且基线对齐，用于验证阅读顺序不被跨栏串行破坏。
     /// </summary>
-    public static void CreateTwoColumnPdf(string path)
+    public static void CreateTwoColumnPdf(string path, bool includeTable = false)
     {
         var document = new PdfSharp.Pdf.PdfDocument();
         var page = document.AddPage();
@@ -109,7 +99,27 @@ internal static class WordExportFixtureBuilder
         graphics.DrawString("右栏第二行", font, XBrushes.Black, 320, 110);
         graphics.DrawString("右栏第三行", font, XBrushes.Black, 320, 140);
 
+        if (includeTable)
+        {
+            DrawTable(graphics, top: 185);
+        }
         document.Save(path);
+    }
+
+    private static void DrawTable(XGraphics graphics, double top)
+    {
+        var pen = XPens.Black;
+        graphics.DrawLine(pen, 40, top, 300, top);
+        graphics.DrawLine(pen, 40, top + 40, 300, top + 40);
+        graphics.DrawLine(pen, 40, top + 80, 300, top + 80);
+        graphics.DrawLine(pen, 40, top, 40, top + 80);
+        graphics.DrawLine(pen, 170, top, 170, top + 80);
+        graphics.DrawLine(pen, 300, top, 300, top + 80);
+        var font = new XFont("DengXian", 11);
+        graphics.DrawString("单元格A1", font, XBrushes.Black, 50, top + 25);
+        graphics.DrawString("单元格B1", font, XBrushes.Black, 180, top + 25);
+        graphics.DrawString("单元格A2", font, XBrushes.Black, 50, top + 65);
+        graphics.DrawString("单元格B2", font, XBrushes.Black, 180, top + 65);
     }
 
     public static void CreateJpeg(string path)
@@ -145,6 +155,25 @@ internal static class WordExportFixtureBuilder
         using var graphics = XGraphics.FromPdfPage(page);
         using var image = XImage.FromFile(imagePath);
         graphics.DrawImage(image, 40, 40, 300, 300);
+        document.Save(path);
+    }
+
+    public static void CreateMixedPdf(string path, string imagePath)
+    {
+        using var document = new PdfSharp.Pdf.PdfDocument();
+        using var image = XImage.FromFile(imagePath);
+        using (var graphics = XGraphics.FromPdfPage(document.AddPage()))
+        {
+            graphics.DrawImage(image, 40, 40, 300, 300);
+        }
+        using (var graphics = XGraphics.FromPdfPage(document.AddPage()))
+        {
+            graphics.DrawString("可提取正文", new XFont("DengXian", 12), XBrushes.Black, 40, 80);
+        }
+        using (var graphics = XGraphics.FromPdfPage(document.AddPage()))
+        {
+            graphics.DrawImage(image, 40, 40, 300, 300);
+        }
         document.Save(path);
     }
 }

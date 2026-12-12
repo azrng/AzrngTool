@@ -23,7 +23,7 @@ related:
 
 ## 契约引用
 
-- 导出请求使用 [CON-PDF-001](../../contracts/pdf.md)，结果模型以对应模块代码为准。
+- 导出请求使用 [CON-PDF-001](../../contracts/pdf.md)，结果使用 [CON-PDF-002](../../contracts/pdf.md)。
 
 ## 技术设计
 
@@ -42,16 +42,16 @@ related:
 （既有）选择本地 PDF → 载入摘要（页数/大小）
         ↓ 输出路径 + 图片模式确认
 AsposePdfProcessingService.ExportMarkdownAsync(request)
-  ├── 图片型判定（全文档平均每页字母数 < 阈值）→ 失败结果「图片型/扫描件不支持」，流程终止
+  ├── 查找首个有可提取文字的页面 → 全文无文字时失败，未创建输出
   ├── 读取大纲书签 → (页码, 层级, 纵坐标) 映射
   └── 逐页：
-        ├── PdfPageLayoutAnalyzer.Analyze(page)（单页失败降级纯文本，与导出 Word 一致）
+        ├── 标记无文字页，分析版面（关闭配图时跳过图片提取和解码，单页分析失败降级纯文本）
         ├── Page.GetHyperlinks() / GetMarkedContents()
         └── PdfMarkdownComposer：标题判定 → run 分组 → 段落合并 → 表格/图片块映射
               ↓
         写出 .md + 统计（标题数/图片数）
               ↓
-        结果反馈（成功含统计 / 失败原因），无预览区
+        结果反馈（成功含统计和无文字页码 / 失败原因），无预览区
 ```
 
 ### 关键技术决策
@@ -61,11 +61,11 @@ AsposePdfProcessingService.ExportMarkdownAsync(request)
    - **书签坐标锚定**：`PdfDocument.TryGetBookmarks` 取 `DocumentBookmarkNode.PageNumber` + `Destination.Coordinates.Top`。书签 Top 是 PDF 用户空间自页底 y 且指向标题行顶边，需先转距页顶口径（`页高 − Top`）再与行顶边（行 Top − 行高）比较，容差 8pt；层级 = 节点层级 + 1。**锚定为贪心唯一配对**：每书签只锚定距离最近的一行、每行最多一个书签——直接按行匹配会在密集排版页（版本历史/索引，同基线行块被切分）把同基线全部行误标为标题（真实样本实测 142 行误报）。端到端实测：arXiv 双栏论文章节层级全部正确、零正文误报。
    - **结构标签**：`Page.GetMarkedContents()` 取非 artifact 的 H1~H6 标签元素，递归聚合并入后代字母后经行首词首字母引用匹配归属（PdfPig 的 `AddLetter` 只写最内层 BMC，仅用元素自带 Letters 会漏配）。已知边界：Chromium 网页打印 PDF 的 H 标签为空 BMC 占位（letters=0，正文在兄弟 NonStruct 元素中），标签路径对其无效。
    - **视觉字号兜底（强约束）**：整行平均字号 ≥ 正文众数字号 × 1.35，且行文本 2~60 字符、1~12 个词、非纯数字/纯符号、行内词字号均匀（最大最小差 ≤ 30%）；≥1.7 倍出 `#`、≥1.5 出 `##`、否则 `###`。约束清单用于压制探针实测的行号/上标/装饰字符误报。
-3. **图片型 PDF 判定**：转换前统计全文档 `Page.Letters` 总数，平均每页 < 10 字符判定为图片型，返回失败「该 PDF 无可提取文本（图片型/扫描件内容），暂不支持转换为 Markdown」。阈值为实现期可调常量，含搜索型扫描件（有 OCR 文字层）不受影响——其有文字层，正常转换。
+3. **图片型 PDF** 通过逐页检查 `Page.Letters` 中的非空白字符判断。找到首个有文字页即可导出并复用解析结果。全文无文字时返回失败，未创建输出。混合文档中的无文字页按实际 PDF 页码标注，图片由导出开关决定。开启配图时，首个有文字页之前的页面在提取配图时重新解析。关闭配图时可直接生成对应的页码注释。
 4. **图片提取扩展（影响链同步）**：`PdfImageBlock` 由 `JpegBytes` 改为 `Bytes` + `Format`（JPEG/PNG）；`ExtractImages` 对非 JPEG 图片走 `IPdfImage.TryGetPng`（实测 arXiv 3 张全部成功；JPX/CCITT 仍不可解跳过并写日志）。影响链：构造点 `ExtractImages`、消费点 `WriteImage`（按 Format 映射 NPOI `PictureType`）——导出 Word 的图片支持面随之变宽（原仅 JPEG），`PdfLayoutWord`/`PdfImageBlock` 全部引用仅 `AsposePdfProcessingService.cs` 与 `PdfPageLayoutAnalyzer.cs` 两文件（已 grep 核实，测试零直接引用）。
 5. **加粗/斜体与链接**：行内相邻词按（加粗、斜体、链接目标）分组为 run，输出 `**粗**` / `*斜*` / `[文本](地址)`；链接经 `Page.GetHyperlinks()` 词中心点命中 `Bounds` 矩形映射，URI 含空格/括号时用尖括号包裹。导出 Word 链路本次不动斜体（范围外不顺手改），仅 MD 消费 `IsItalic`。
-6. **表格与段落**：有线表格网格 → GFM（首行表头 + 分隔行，`|` 转义、单元格内多行合并空格）；相邻文本行行距 ≤ 行高 × 0.9 判同段合并，中文相邻字符间不加空格（探针验证）。
-7. **结果包装**：对齐 PDF 域约定，`PdfResultModel` + `BuildFriendlyError` 分层，Service 不抛异常；无预览区，成功消息含输出路径 + 标题数 + 图片数（与分割 / 导出 Word 反馈口径一致）。
+6. **有线表格**导出为 GFM，使用首行表头、分隔行、竖线转义，单元格内多行以空格合并。写入表格、导出的图片或标题之前结清上一段。仅下一行位于当前行下方且距离 ≤ 行高 × 0.9 时合并，避免分栏阅读顺序回到上方时串段。中文相邻字符间不加空格。
+7. **导出结果**通过 `PdfResultModel` 返回输出路径、标题数、图片数及无文字页码。现有状态区至多展示 10 个页码，完整页码可在 Markdown 注释中查看。
 8. **输入记忆**：`pageId=pdf-management` 存档新增 `MarkdownOutputPath`、`ExportMdImages` 两键（对齐既有四键口径）；`CurrentFile` 不入存档；新命令 CanExecute 接 `CanOperate` 真条件（沿用 T041 修复后的刷新链路）。落地时核对 `doc/design/settings/page-input-archive.md` 接入清单是否需同步。
 
 ### 状态变化
@@ -103,11 +103,14 @@ loading：复用左列处理状态进度条；error：处理状态区与消息�
 | 场景 | 处理 |
 | --- | --- |
 | 图片型 PDF | 转换前判定，提示「无可提取文本（图片型/扫描件内容）」，不产生输出文件 |
+| 混合 PDF | 保留可提取文字，状态区报告无文字页，按配图开关处理这些页的图片 |
 | 输出路径为空 | 提示「请选择 Markdown 输出文件」，不进入转换 |
 | 源文件损坏 / 加密 | 与导出 Word 一致，失败结果 + 可读原因 |
 | 转换中 | 复用既有忙态（进度条 + BusyText），不阻塞界面 |
 | 单页版面分析 / 图片解码异常 | 单页降级为纯文本并写日志，导出整体不失败（与导出 Word 同口径） |
 | 转换成功 | 提示输出路径 + 标题数 + 图片数 |
+
+慢导出复用 `PerfLogScope` 记录一次总耗时，附随阶段耗时包括打开与文字检查、版面与资源（含图片提取）、图片写入、Markdown 组装和文件发布。
 
 ## 验证方式
 

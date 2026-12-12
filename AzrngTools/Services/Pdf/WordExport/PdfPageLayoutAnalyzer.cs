@@ -57,7 +57,7 @@ internal static class PdfPageLayoutAnalyzer
     /// <summary>表格线位置聚类容差。</summary>
     private const double RuleClusterTolerance = 2.0;
 
-    public static IReadOnlyList<PdfLayoutBlock> Analyze(Page page)
+    public static IReadOnlyList<PdfLayoutBlock> Analyze(Page page, bool includeImages = true)
     {
         var rawWords = page.GetWords().ToList();
         var words = rawWords.Select(ToLayoutWord).ToList();
@@ -77,7 +77,10 @@ internal static class PdfPageLayoutAnalyzer
 
         var textLines = SegmentIntoReadingOrderLines(page, rawWords, words, consumed);
         blocks.AddRange(textLines);
-        blocks.AddRange(ExtractImages(page));
+        if (includeImages)
+        {
+            blocks.AddRange(ExtractImages(page));
+        }
 
         return MergeBlocksByReadingOrder(blocks, textLines);
     }

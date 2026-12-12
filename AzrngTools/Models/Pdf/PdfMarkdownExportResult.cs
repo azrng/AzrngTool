@@ -9,4 +9,8 @@ namespace AzrngTools.Models.Pdf;
 public sealed record PdfMarkdownExportResult(
     string OutputFilePath,
     int HeadingCount,
-    int ExportedImageCount);
+    int ExportedImageCount)
+{
+    /// <summary>没有可提取文字的原始 PDF 页码，从 1 开始。</summary>
+    public IReadOnlyList<int> PagesWithoutText { get; init; } = [];
+}

@@ -283,7 +283,16 @@ public partial class PdfManagementPageViewModel : ViewModelBase
                 var imageSummary = value.ExportedImageCount > 0
                     ? $"，导出图片 {value.ExportedImageCount} 张"
                     : "，未导出图片";
-                return $"Markdown 导出完成：{value.OutputFilePath}（标题 {value.HeadingCount} 个{imageSummary}）";
+                var summary = $"Markdown 导出完成：{value.OutputFilePath}（标题 {value.HeadingCount} 个{imageSummary}）";
+                if (value.PagesWithoutText.Count == 0)
+                {
+                    return summary;
+                }
+
+                const int maxListedPages = 10;
+                var pageNumbers = string.Join("、", value.PagesWithoutText.Take(maxListedPages));
+                var suffix = value.PagesWithoutText.Count > maxListedPages ? " 等，完整页码见 Markdown 注释" : string.Empty;
+                return $"{summary}。{value.PagesWithoutText.Count} 页无可提取文字（第 {pageNumbers} 页{suffix}）。";
             });
         });
     }

@@ -18,7 +18,10 @@ internal sealed record PdfPageComposeInput(
     IReadOnlyList<Hyperlink> Links,
     IReadOnlyList<PdfHeadingBookmark> Bookmarks,
     IReadOnlyList<PdfTaggedHeading> TaggedHeadings,
-    IReadOnlyList<PdfMarkdownImageRef> Images);
+    IReadOnlyList<PdfMarkdownImageRef> Images)
+{
+    public bool HasExtractableText { get; init; } = true;
+}
 
 /// <summary>锚定到某页的大纲书签：层级 0 起算，Top 为目标位置距页顶距离（指向标题行顶边；无坐标为 null，不参与命中）。</summary>
 internal sealed record PdfHeadingBookmark(int Level, double? Top);
@@ -37,9 +40,6 @@ internal static class PdfMarkdownComposer
 {
     /// <summary>书签 Top 与行 Top 的同轴命中容差（pt）。</summary>
     public const double BookmarkTopTolerance = 8.0;
-
-    /// <summary>图片型判定阈值：平均每页字母数低于该值视为无可提取文本（扫描件/图片型内容）。</summary>
-    public const double ImageOnlyLettersPerPageThreshold = 10;
 
     /// <summary>字号兜底判定：行平均字号需达到正文众数字号的倍数下限。</summary>
     public const double HeadingSizeRatio = 1.35;
@@ -61,10 +61,11 @@ internal static class PdfMarkdownComposer
         for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
         {
             var page = pages[pageIndex];
-            if (pageIndex > 0)
+            if (pageIndex > 0 || !page.HasExtractableText)
             {
                 sb.AppendLine();
-                sb.AppendLine($"<!-- 第 {pageIndex + 1} 页 -->");
+                var note = page.HasExtractableText ? string.Empty : "：无可提取文字";
+                sb.AppendLine($"<!-- 第 {pageIndex + 1} 页{note} -->");
                 sb.AppendLine();
             }
 
@@ -87,21 +88,27 @@ internal static class PdfMarkdownComposer
                             continue;
                         }
 
+                        if (rendered.Value.IsHeading)
+                        {
+                            FlushParagraph(sb, ref pendingParagraph);
+                            sb.AppendLine();
+                            sb.AppendLine(rendered.Value.Text);
+                            headingCount++;
+                            break;
+                        }
+
                         var lineHeight = line.Words.Max(word => word.BoundingBox.Height);
-                        if (!rendered.Value.IsHeading && pendingParagraph is not null &&
-                            line.Top - pendingTop <= Math.Max(pendingHeight, lineHeight) * ParagraphMergeLineGapRatio)
+                        var lineGap = line.Top - pendingTop;
+                        // 双栏切换会回到页顶，不能把下一栏开头接进上一栏末尾。
+                        if (pendingParagraph is not null && lineGap > 0 &&
+                            lineGap <= Math.Max(pendingHeight, lineHeight) * ParagraphMergeLineGapRatio)
                         {
                             pendingParagraph = JoinParagraph(pendingParagraph, rendered.Value.Text);
                         }
                         else
                         {
-                            AppendParagraph(sb, pendingParagraph);
+                            FlushParagraph(sb, ref pendingParagraph);
                             pendingParagraph = rendered.Value.Text;
-                        }
-
-                        if (rendered.Value.IsHeading)
-                        {
-                            headingCount++;
                         }
 
                         pendingTop = line.Top;
@@ -110,14 +117,13 @@ internal static class PdfMarkdownComposer
                     }
 
                     case PdfTableBlock table:
-                        AppendParagraph(sb, pendingParagraph);
+                        FlushParagraph(sb, ref pendingParagraph);
                         sb.AppendLine();
                         sb.AppendLine(RenderTable(table.Grid));
                         sb.AppendLine();
                         break;
 
                     case PdfImageBlock image:
-                        AppendParagraph(sb, pendingParagraph);
                         var imageIndex = -1;
                         for (var imageSlot = 0; imageSlot < page.Images.Count; imageSlot++)
                         {
@@ -130,6 +136,7 @@ internal static class PdfMarkdownComposer
 
                         if (imageIndex >= 0)
                         {
+                            FlushParagraph(sb, ref pendingParagraph);
                             sb.AppendLine();
                             sb.AppendLine($"![图{imageIndex + 1}]({page.Images[imageIndex].Reference})");
                             sb.AppendLine();
@@ -138,7 +145,7 @@ internal static class PdfMarkdownComposer
                 }
             }
 
-            AppendParagraph(sb, pendingParagraph);
+            FlushParagraph(sb, ref pendingParagraph);
         }
 
         return new PdfMarkdownComposeResult(sb.ToString(), headingCount);
@@ -150,7 +157,8 @@ internal static class PdfMarkdownComposer
         return line.Words.Count > 0 ? line.Words.Max(word => word.BoundingBox.Height) : 0;
     }
 
-    private static void AppendParagraph(System.Text.StringBuilder sb, string? paragraph)    {
+    private static void FlushParagraph(System.Text.StringBuilder sb, ref string? paragraph)
+    {
         if (paragraph is null)
         {
             return;
@@ -158,6 +166,7 @@ internal static class PdfMarkdownComposer
 
         sb.AppendLine();
         sb.AppendLine(paragraph);
+        paragraph = null;
     }
 
     /// <summary>

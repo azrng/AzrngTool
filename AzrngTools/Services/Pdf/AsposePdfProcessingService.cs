@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Azrng.Core.Helpers;
 using Azrng.Core.Results;
 using AzrngTools.Models.Pdf;
@@ -155,7 +156,6 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                EnsureOutputDirectory(request.OutputFilePath);
                 return ExportPdfToMarkdown(request, cancellationToken);
             }
             catch (OperationCanceledException)
@@ -178,38 +178,57 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
         PdfMarkdownExportRequest request,
         CancellationToken cancellationToken)
     {
-        // 版面分析（表格线聚类、图片提取）在复杂真实文档上耗时未知，整链路计时留档
-        using var exportPerf = PerfLogScope.Start("PDF导出Markdown", Path.GetFileName(request.SourceFilePath));
+        var pageCount = 0;
+        var probeElapsed = TimeSpan.Zero;
+        var analysisElapsed = TimeSpan.Zero;
+        var imageWriteElapsed = TimeSpan.Zero;
+        var composeElapsed = TimeSpan.Zero;
+        var publishElapsed = TimeSpan.Zero;
+        using var exportPerf = PerfLogScope.Start("PDF导出Markdown", () =>
+            $"页数 {pageCount}，配图 {(request.ExportImages ? "开启" : "关闭")}，" +
+            $"打开与文字检查 {probeElapsed.TotalMilliseconds:F0}ms，版面与资源 {analysisElapsed.TotalMilliseconds:F0}ms，" +
+            $"图片写入 {imageWriteElapsed.TotalMilliseconds:F0}ms，组装 {composeElapsed.TotalMilliseconds:F0}ms，发布 {publishElapsed.TotalMilliseconds:F0}ms");
 
+        var stageStart = Stopwatch.GetTimestamp();
         using var pdf = UglyToad.PdfPig.PdfDocument.Open(request.SourceFilePath);
-
-        // 图片型判定：平均每页字母数低于阈值视为扫描件/图片型内容，转换前拒绝、不产生任何输出
-        var letterCount = 0;
-        for (var pageNumber = 1; pageNumber <= pdf.NumberOfPages; pageNumber++)
-        {
-            letterCount += pdf.GetPage(pageNumber).Letters.Count;
-        }
-
-        if (pdf.NumberOfPages > 0 &&
-            letterCount < pdf.NumberOfPages * PdfMarkdownComposer.ImageOnlyLettersPerPageThreshold)
+        pageCount = pdf.NumberOfPages;
+        // 有一页可提取文字就可导出混合文档。先找到该页，整份图片型文件不必解码或创建输出。
+        var firstTextPage = FindFirstTextPage(pdf, cancellationToken);
+        probeElapsed = Stopwatch.GetElapsedTime(stageStart);
+        if (firstTextPage is null)
         {
             return PdfResultModel.Failure<PdfMarkdownExportResult>("该 PDF 无可提取文本（图片型/扫描件内容），暂不支持转换为 Markdown");
         }
 
         using var output = MarkdownExportOutput.Reserve(request.OutputFilePath, request.OverwriteExisting);
         var bookmarksByPage = CollectHeadingBookmarks(pdf);
-        var pageInputs = new List<PdfPageComposeInput>(pdf.NumberOfPages);
+        var pageInputs = new List<PdfPageComposeInput>(pageCount);
+        var pagesWithoutText = new List<int>();
         var exportedImageCount = 0;
 
-        for (var pageNumber = 1; pageNumber <= pdf.NumberOfPages; pageNumber++)
+        for (var pageNumber = 1; pageNumber <= pageCount; pageNumber++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var page = pdf.GetPage(pageNumber);
+            stageStart = Stopwatch.GetTimestamp();
+            // 前置检查已经确认这些页无文字。忽略配图时，直接保留页码并跳过重复解析。
+            if (pageNumber < firstTextPage.Number && !request.ExportImages)
+            {
+                pagesWithoutText.Add(pageNumber);
+                pageInputs.Add(new PdfPageComposeInput([], [], [], [], []) { HasExtractableText = false });
+                continue;
+            }
+            var page = pageNumber == firstTextPage.Number ? firstTextPage : pdf.GetPage(pageNumber);
+            var hasText = pageNumber == firstTextPage.Number ||
+                          (pageNumber > firstTextPage.Number && HasExtractableText(page));
+            if (!hasText)
+            {
+                pagesWithoutText.Add(pageNumber);
+            }
 
             IReadOnlyList<PdfLayoutBlock> blocks;
             try
             {
-                blocks = PdfPageLayoutAnalyzer.Analyze(page);
+                blocks = PdfPageLayoutAnalyzer.Analyze(page, includeImages: request.ExportImages);
             }
             catch (Exception ex)
             {
@@ -218,11 +237,22 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
                 blocks = PdfPageLayoutAnalyzer.AnalyzeTextOnly(page);
             }
 
+            // 书签 Top 是 PDF 用户空间 y（自页底），版面行 Top 是距页顶距离，先统一口径再锚定。
+            var pageBookmarks = bookmarksByPage.GetValueOrDefault(pageNumber) ?? [];
+            var convertedBookmarks = pageBookmarks
+                .Select(bookmark => bookmark with { Top = bookmark.Top.HasValue ? page.Height - bookmark.Top.Value : null })
+                .ToList();
+            var links = page.GetHyperlinks().ToList();
+            var taggedHeadings = CollectTaggedHeadings(page);
+            analysisElapsed += Stopwatch.GetElapsedTime(stageStart);
+
+            stageStart = Stopwatch.GetTimestamp();
             var imageRefs = new List<PdfMarkdownImageRef>();
             if (request.ExportImages)
             {
                 foreach (var block in blocks.OfType<PdfImageBlock>())
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     var extension = block.Format == PdfImageFormat.Png ? "png" : "jpg";
                     var fileName = $"img-{++exportedImageCount}.{extension}";
                     // DocSharp 口径一致：只在确实有图片落盘时才创建 assets 目录
@@ -231,29 +261,48 @@ public sealed class AsposePdfProcessingService : IPdfProcessingService, ITransie
                     imageRefs.Add(new PdfMarkdownImageRef(block, $"{output.AssetsName}/{fileName}"));
                 }
             }
+            imageWriteElapsed += Stopwatch.GetElapsedTime(stageStart);
 
-            // 书签 Top 是 PDF 用户空间 y（自页底），版面行 Top 是距页顶距离，先统一口径再锚定
-            var pageBookmarks = bookmarksByPage.GetValueOrDefault(pageNumber) ?? [];
-            var convertedBookmarks = pageBookmarks
-                .Select(bookmark => bookmark with { Top = bookmark.Top.HasValue ? page.Height - bookmark.Top.Value : null })
-                .ToList();
-
-            pageInputs.Add(new PdfPageComposeInput(
-                blocks,
-                page.GetHyperlinks().ToList(),
-                convertedBookmarks,
-                CollectTaggedHeadings(page),
-                imageRefs));
+            pageInputs.Add(new PdfPageComposeInput(blocks, links, convertedBookmarks, taggedHeadings, imageRefs)
+            {
+                HasExtractableText = hasText
+            });
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+        stageStart = Stopwatch.GetTimestamp();
         var composeResult = PdfMarkdownComposer.Compose(pageInputs);
+        composeElapsed = Stopwatch.GetElapsedTime(stageStart);
+        stageStart = Stopwatch.GetTimestamp();
         output.Publish(composeResult.Markdown, cancellationToken);
+        publishElapsed = Stopwatch.GetElapsedTime(stageStart);
 
-        var result = new PdfMarkdownExportResult(output.FilePath, composeResult.HeadingCount, exportedImageCount);
+        var result = new PdfMarkdownExportResult(output.FilePath, composeResult.HeadingCount, exportedImageCount)
+        {
+            PagesWithoutText = pagesWithoutText.ToArray()
+        };
         return PdfResultModel.Success(
             result,
             $"Markdown 导出完成：{output.FilePath}（标题 {result.HeadingCount} 个，图片 {result.ExportedImageCount} 张）");
     }
+
+    private static Page? FindFirstTextPage(UglyToad.PdfPig.PdfDocument pdf, CancellationToken cancellationToken)
+    {
+        for (var pageNumber = 1; pageNumber <= pdf.NumberOfPages; pageNumber++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var page = pdf.GetPage(pageNumber);
+            if (HasExtractableText(page))
+            {
+                return page;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool HasExtractableText(Page page) =>
+        page.Letters.Any(letter => !string.IsNullOrWhiteSpace(letter.Value));
 
     /// <summary>
     /// 收集大纲书签并按页锚定：层级 0 起算，Top 取目标纵坐标原始值（PDF 用户空间自页底 y，
