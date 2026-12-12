@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -36,9 +37,12 @@ public class FlatThemeTests
             Assert.DoesNotContain(home.GetVisualDescendants().OfType<Border>(),
                 border => border.Background is LinearGradientBrush);
 
+            var titleSearch = Assert.Single(window.GetVisualDescendants().OfType<Button>(),
+                button => button.Name == "TitleSearchButton");
+            var sidebarSearch = window.FindControl<TextBox>("SidebarSearchBox")!;
             vm.IsSidebarCollapsed = true;
-            home.FindControl<Button>("HomeSearchButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.True(window.FindControl<TextBox>("SidebarSearchBox")!.IsFocused);
+            titleSearch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(sidebarSearch.IsFocused);
 
             var json = Assert.Single(home.GetVisualDescendants().OfType<Button>(),
                 button => button.Classes.Contains("shell-quick") && button.CommandParameter is MenuBar { Title: "JSON格式化" });
@@ -48,6 +52,15 @@ public class FlatThemeTests
             var editor = Assert.Single(pageHost.GetVisualDescendants().OfType<TextEditor>());
             editor.Text = "{\"status\": true}";
             Assert.Equal(Color.Parse("#2753A8"), HighlightColor(editor, "FieldName"));
+
+            editor.TextArea.Focus();
+            titleSearch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(sidebarSearch.IsFocused);
+            sidebarSearch.Text = "PDF";
+            sidebarSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
+            Assert.True(editor.TextArea.IsFocused);
+            Assert.Equal("", sidebarSearch.Text);
+            Assert.Equal("{\"status\": true}", editor.Text);
 
             app.RequestedThemeVariant = ThemeVariant.Dark;
             Dispatcher.UIThread.RunJobs();

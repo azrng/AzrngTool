@@ -252,16 +252,21 @@
 
 
     <!-- 应用壳与首页的紧凑尺寸。 -->
-    <GridLength x:Key="Layout.Shell.TitleBarRow">44</GridLength>
-    <x:Double x:Key="Size.Brand">28</x:Double>
+    <x:Double x:Key="Layout.Shell.TitleBarHeight">44</x:Double>
+    <x:Double x:Key="Size.Brand">24</x:Double>
+    <x:Double x:Key="Size.TitleSearch.Width">272</x:Double>
+    <x:Double x:Key="Size.TitleControl.Height">30</x:Double>
     <x:Double x:Key="Size.IconPlate">38</x:Double>
     <x:Double x:Key="Size.Action">36</x:Double>
     <x:Double x:Key="Size.ToolRow">30</x:Double>
     <x:Double x:Key="Size.QuickTool">72</x:Double>
     <x:Double x:Key="Font.Size.Small">12</x:Double>
+    <x:Double x:Key="Font.Size.TitleName">14</x:Double>
     <x:Double x:Key="Font.Size.Section">16</x:Double>
     <x:Double x:Key="Font.Size.Heading">32</x:Double>
     <Thickness x:Key="Pad.Brand">16,0,0,0</Thickness>
+    <Thickness x:Key="Pad.TitleSearch">10,2</Thickness>
+    <Thickness x:Key="Margin.TitleTheme">0,0,16,0</Thickness>
     <Thickness x:Key="Pad.Keyboard">6,2</Thickness>
     <Thickness x:Key="Pad.ToolRow">8,4</Thickness>
     <Thickness x:Key="Pad.InsetNav">8,0,0,0</Thickness>

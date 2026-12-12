@@ -4,7 +4,7 @@
 
 meta:
   name: "Avalonia 桌面端设计系统"
-  version: "3.3.0"
+  version: "3.3.1"
   status: "启用中"
   platform: "Desktop"
   owners:
@@ -246,11 +246,13 @@ layout:
     side_nav_width_collapsed: 64
     content_padding: "工具页按已有内容视口设置边距。首页内边距为 28,24,16,24"
     title_bar:
-      status: "已定制（2026-12-12 纯色原型确认）"
-      strip: "Brush.Panel.Background 纯色底条，44 像素，与 Ursa 装饰标题栏对齐"
-      brand: "28 像素 AZ 字标与单行名称，右侧保留主题开关"
+      status: "已定制（2026-12-12 优化正式标题栏）"
+      strip: "Brush.Panel.Background 纯色底条，44 DIP，与 Ursa 窗口装饰对齐"
+      brand: "左侧 24 DIP AZ 字标与单行名称"
+      search: "中部全局搜索，显示 Ctrl+K，点击后展开侧栏并聚焦搜索"
+      window_actions: "右侧主题切换、最小化、最大化和关闭按钮垂直居中"
     launcher:
-      heading: "工具箱标题和快捷搜索"
+      heading: "工具箱标题"
       common_tools: "三张常用工具卡复用已有常用入口"
       groups: "完整工具分类每行最多三组，与侧栏共用菜单"
       selection: "当前工具和搜索候选使用左侧强调色标记"

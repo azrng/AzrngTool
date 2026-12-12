@@ -15,27 +15,49 @@
     WindowStartupLocation="CenterScreen"
     IsFullScreenButtonVisible="False">
 
-    <u:UrsaWindow.TitleBarContent>
+    <u:UrsaWindow.Styles>
+        <Style Selector="u|TitleBar">
+            <Setter Property="Height" Value="{StaticResource Layout.Shell.TitleBarHeight}" />
+        </Style>
+    </u:UrsaWindow.Styles>
+
+    <u:UrsaWindow.LeftContent>
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}"
                     Margin="{StaticResource Pad.Brand}" VerticalAlignment="Center" IsHitTestVisible="False">
             <Border Classes="shell-brand">
                 <TextBlock Classes="shell-brand-text" Text="AZ" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <TextBlock Classes="shell-section" Text="{Binding AppTitle}" VerticalAlignment="Center" />
+            <TextBlock Classes="shell-title-name" Text="{Binding AppTitle}" VerticalAlignment="Center" />
         </StackPanel>
+    </u:UrsaWindow.LeftContent>
+    <u:UrsaWindow.TitleBarContent>
+        <Button x:Name="TitleSearchButton" Classes="shell-action shell-title-search" Click="OnSearchButtonClick"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                AutomationProperties.Name="搜索工具，Ctrl+K">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space.8}">
+                <PathIcon Classes="shell-glyph" Data="M13 13L17 17 M14 9A5 5 0 1 1 4 9A5 5 0 1 1 14 9" />
+                <TextBlock Grid.Column="1" Classes="shell-title-search-label" Text="搜索工具" VerticalAlignment="Center" />
+                <Border Grid.Column="2" Classes="shell-shortcut">
+                    <TextBlock Classes="shell-shortcut-text" Text="Ctrl+K" />
+                </Border>
+            </Grid>
+        </Button>
     </u:UrsaWindow.TitleBarContent>
     <u:UrsaWindow.RightContent>
-        <u:ThemeToggleButton Mode="Indicator" IsThreeState="False" AutomationProperties.Name="切换浅色和深色主题" />
+        <Border Classes="shell-title-theme" VerticalAlignment="Center">
+            <u:ThemeToggleButton Mode="Indicator" IsThreeState="False"
+                                 ToolTip.Tip="切换主题" AutomationProperties.Name="切换浅色和深色主题" />
+        </Border>
     </u:UrsaWindow.RightContent>
 
     <!-- 前两行是悬浮标题栏的底色和分隔线，拖动与窗口控制仍由 Ursa 提供。 -->
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="{StaticResource Layout.Shell.TitleBarRow}" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="1" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Border Background="{DynamicResource Brush.Panel.Background}" />
+        <Border Height="{StaticResource Layout.Shell.TitleBarHeight}" Background="{DynamicResource Brush.Panel.Background}" />
         <Border Grid.Row="1" Background="{DynamicResource Brush.Panel.Stroke}" />
         <Grid Grid.Row="2" Background="{DynamicResource Brush.App.Background}">
             <Grid.ColumnDefinitions>

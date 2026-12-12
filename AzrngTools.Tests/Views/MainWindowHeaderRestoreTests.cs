@@ -61,11 +61,22 @@ public class MainWindowHeaderRestoreTests
             Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(strip.Background);
 
             var titleBar = Assert.Single(window.GetVisualDescendants().OfType<Ursa.Controls.TitleBar>());
+            Assert.Equal(strip.Bounds.Height, titleBar.Bounds.Height);
             var title = Assert.Single(titleBar.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "AzrngTools");
             var brand = Assert.Single(titleBar.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("shell-brand"));
-            Assert.True(brand.TranslatePoint(new Point(0, 0), window)!.Value.X < title.TranslatePoint(new Point(0, 0), window)!.Value.X);
+            var search = Assert.Single(titleBar.GetVisualDescendants().OfType<Button>(), button => button.Name == "TitleSearchButton");
             var toggle = Assert.Single(titleBar.GetVisualDescendants().OfType<Ursa.Controls.ThemeToggleButton>());
-            Assert.True(toggle.TranslatePoint(new Point(0, 0), window)!.Value.X > window.Width / 2);
+            Point Center(Control control) =>
+                control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+            foreach (var control in new Control[] { brand, title, search, toggle })
+            {
+                Assert.InRange(Center(control).Y, 21, 23);
+            }
+
+            Assert.True(Center(brand).X < Center(title).X);
+            Assert.InRange(Center(search).X, window.Width * 0.45, window.Width * 0.55);
+            Assert.True(Center(toggle).X > Center(search).X);
 
             Assert.True(app.Resources.TryGetResource(
                 Ursa.Controls.UrsaWindow.KEY_URSAWINDOW_DRAWN_DECORATIONS, null, out var themeResource));
@@ -75,7 +86,7 @@ public class MainWindowHeaderRestoreTests
             Assert.Equal(44d, heightSetter.Value);
 
             // 原生装饰只在实机完整显示，树中存在关闭按钮时核对右侧间距。
-            var closeButton = window.GetVisualDescendants().OfType<Button>()
+            var closeButton = window.GetLogicalDescendants().OfType<Button>()
                 .FirstOrDefault(button => button.Name == "PART_CloseButton");
             if (closeButton is not null)
             {

@@ -34,18 +34,7 @@
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="{StaticResource Pad.Workspace}" Spacing="{StaticResource Space.24}">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.12}">
-                <TextBlock Classes="shell-heading" Text="工具箱" />
-                <Button x:Name="HomeSearchButton" Grid.Column="1" Classes="shell-action" Click="OnSearchButtonClick"
-                        VerticalAlignment="Center" AutomationProperties.Name="搜索工具">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.8}">
-                        <TextBlock Text="搜索工具" VerticalAlignment="Center" />
-                        <Border Classes="shell-shortcut">
-                            <TextBlock Classes="shell-shortcut-text" Text="Ctrl K" />
-                        </Border>
-                    </StackPanel>
-                </Button>
-            </Grid>
+            <TextBlock Classes="shell-heading" Text="工具箱" />
 
             <StackPanel Spacing="{StaticResource Space.20}">
                 <StackPanel Spacing="{StaticResource Space.8}">

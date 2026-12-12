@@ -66,7 +66,9 @@ namespace AzrngTools.Views
 
         private IInputElement? _searchReturnFocus;
 
-        internal void FocusSidebarSearch()
+        private void OnSearchButtonClick(object? sender, RoutedEventArgs e) => FocusSidebarSearch();
+
+        private void FocusSidebarSearch()
         {
             if (DataContext is not MainWindowViewModel vm)
             {
