@@ -36,20 +36,11 @@ public class FlatThemeTests
             Assert.DoesNotContain(home.GetVisualDescendants().OfType<Border>(),
                 border => border.Background is LinearGradientBrush);
 
-            var titleSearch = Assert.Single(window.GetVisualDescendants().OfType<Button>(),
-                button => button.Name == "TitleSearchButton");
             var sidebarSearch = window.FindControl<TextBox>("SidebarSearchBox")!;
-            void ClickTitleSearch()
-            {
-                var center = new Point(titleSearch.Bounds.Width / 2, titleSearch.Bounds.Height / 2);
-                var point = titleSearch.TranslatePoint(center, window)!.Value;
-                window.MouseDown(point, MouseButton.Left);
-                window.MouseUp(point, MouseButton.Left);
-            }
-
-            vm.IsSidebarCollapsed = true;
-            ClickTitleSearch();
-            Assert.True(sidebarSearch.IsFocused);
+            Assert.True(sidebarSearch.IsEffectivelyVisible);
+            var motto = Assert.Single(window.GetVisualDescendants().OfType<Ursa.Controls.TitleBar>())
+                .GetVisualDescendants().OfType<TextBlock>().Single(text => text.Classes.Contains("badge-text"));
+            var lightColor = Assert.IsAssignableFrom<ISolidColorBrush>(motto.Foreground).Color;
 
             var json = Assert.Single(home.GetVisualDescendants().OfType<Button>(),
                 button => button.Classes.Contains("shell-quick") && button.CommandParameter is MenuBar { Title: "JSON格式化" });
@@ -61,23 +52,20 @@ public class FlatThemeTests
             Assert.Equal(Color.Parse("#2753A8"), HighlightColor(editor, "FieldName"));
 
             Assert.True(editor.TextArea.Focus());
-            ClickTitleSearch();
+            var center = new Point(sidebarSearch.Bounds.Width / 2, sidebarSearch.Bounds.Height / 2);
+            var point = sidebarSearch.TranslatePoint(center, window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
             Assert.True(sidebarSearch.IsFocused);
             sidebarSearch.Text = "PDF";
-            ClickTitleSearch();
             sidebarSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
             Assert.True(editor.TextArea.IsFocused);
             Assert.Equal("", sidebarSearch.Text);
             Assert.Equal("{\"status\": true}", editor.Text);
 
-            Assert.True(titleSearch.Focus(NavigationMethod.Tab));
-            titleSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
-            Assert.True(sidebarSearch.IsFocused);
-            sidebarSearch.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
-            Assert.True(titleSearch.IsFocused);
-
             app.RequestedThemeVariant = ThemeVariant.Dark;
             Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(lightColor, Assert.IsAssignableFrom<ISolidColorBrush>(motto.Foreground).Color);
             Assert.Equal(Color.Parse("#9AB9FC"), HighlightColor(editor, "FieldName"));
             Assert.Equal(Color.Parse("#EDF2FA"), HighlightColor(editor, "Punctuation"));
             Assert.Equal("{\"status\": true}", editor.Text);

@@ -30,25 +30,16 @@
             <TextBlock Classes="shell-title-name" Text="{Binding AppTitle}" VerticalAlignment="Center" />
         </StackPanel>
     </u:UrsaWindow.LeftContent>
-    <u:UrsaWindow.TitleBarContent>
-        <Button x:Name="TitleSearchButton" Classes="shell-action shell-title-search" Click="OnSearchButtonClick"
-                GettingFocus="OnTitleSearchGettingFocus"
-                HorizontalAlignment="Center" VerticalAlignment="Center"
-                AutomationProperties.Name="搜索工具，Ctrl+K">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space.8}">
-                <PathIcon Classes="shell-glyph" Data="M13 13L17 17 M14 9A5 5 0 1 1 4 9A5 5 0 1 1 14 9" />
-                <TextBlock Grid.Column="1" Classes="shell-title-search-label" Text="搜索工具" VerticalAlignment="Center" />
-                <Border Grid.Column="2" Classes="shell-shortcut">
-                    <TextBlock Classes="shell-shortcut-text" Text="Ctrl+K" />
-                </Border>
-            </Grid>
-        </Button>
-    </u:UrsaWindow.TitleBarContent>
     <u:UrsaWindow.RightContent>
-        <Border Classes="shell-title-theme" VerticalAlignment="Center">
-            <u:ThemeToggleButton Mode="Indicator" IsThreeState="False"
-                                 ToolTip.Tip="切换主题" AutomationProperties.Name="切换浅色和深色主题" />
-        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space.12}" VerticalAlignment="Center">
+            <Border Classes="badge-pill compact" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock Classes="badge-text" Text="放下个人素质，享受缺德人生" />
+            </Border>
+            <Border Classes="shell-title-theme" VerticalAlignment="Center">
+                <u:ThemeToggleButton Mode="Indicator" IsThreeState="False"
+                                     ToolTip.Tip="切换主题" AutomationProperties.Name="切换浅色和深色主题" />
+            </Border>
+        </StackPanel>
     </u:UrsaWindow.RightContent>
 
     <!-- 前两行是悬浮标题栏的底色和分隔线，拖动与窗口控制仍由 Ursa 提供。 -->
@@ -70,6 +61,7 @@
                 <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource Space.12}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space.8}">
                         <TextBox x:Name="SidebarSearchBox" Classes="clearButton"
+                                 GettingFocus="OnSidebarSearchGettingFocus"
                                  Text="{Binding SearchKeyword}" PlaceholderText="{Binding SearchPlaceholder}"
                                  IsVisible="{Binding !IsSidebarCollapsed}" AutomationProperties.Name="搜索工具" />
                         <Button Grid.Column="1" Classes="shell-action" Command="{Binding ToggleSidebarCommand}"

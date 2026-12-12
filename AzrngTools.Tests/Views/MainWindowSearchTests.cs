@@ -30,11 +30,17 @@ public class MainWindowSearchTests
             vm.IsSidebarCollapsed = true;
             Assert.True(editor.Focus());
             void Press(Key key, KeyModifiers modifiers = KeyModifiers.None)
-                => window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers });
+                => window.FocusManager!.GetFocusedElement()!.RaiseEvent(new KeyEventArgs
+                {
+                    RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers
+                });
 
             Press(Key.K, KeyModifiers.Control);
-            Assert.False(vm.IsSidebarCollapsed);
-            Assert.True(search.IsFocused);
+            Assert.True(vm.IsSidebarCollapsed);
+            Assert.True(editor.IsFocused);
+            vm.IsSidebarCollapsed = false;
+            window.UpdateLayout();
+            Assert.True(search.Focus());
             search.Text = "JSON";
             Press(Key.Down);
             Assert.Equal(1, vm.CandidateIndex);
@@ -45,7 +51,7 @@ public class MainWindowSearchTests
             Assert.Equal("application/json", editor.Text);
             Assert.Equal(string.Empty, vm.SearchKeyword);
 
-            Press(Key.K, KeyModifiers.Control);
+            Assert.True(search.Focus());
             search.Text = "PDF";
             // 快速确认要使用刚输入的关键词，不能打开尚未完成防抖的旧候选。
             Press(Key.Enter);
@@ -53,7 +59,7 @@ public class MainWindowSearchTests
             Assert.Equal("PDF管理", vm.CurrentPageTitle);
             Assert.Empty(vm.SearchKeyword);
 
-            Press(Key.K, KeyModifiers.Control);
+            Assert.True(search.Focus());
             search.Text = "没有这个工具";
             Press(Key.Enter);
             Assert.Empty(vm.SearchResults);

@@ -45,14 +45,18 @@ internal sealed class CaptureApp : AzrngTools.App
 [Collection("AvaloniaHeadlessRegression")]
 public class MainWindowHeaderRestoreTests
 {
-    [Fact]
-    public async Task Header_SolidBarAlignsWithNativeDecorationsAndThemeSwitch()
+    [Theory]
+    [InlineData(1280)]
+    [InlineData(1440)]
+    [InlineData(1920)]
+    public async Task Header_SolidBarAlignsWithNativeDecorationsAndThemeSwitch(int width)
     {
         await using var session = HeadlessUnitTestSession.StartNew(typeof(CaptureApp));
         await session.Dispatch(() =>
         {
             var app = Assert.IsType<CaptureApp>(Application.Current);
             var window = app.Services.GetRequiredService<global::AzrngTools.Views.MainWindow>();
+            window.Width = width;
             window.Show();
 
             var rootGrid = Assert.IsType<Grid>(window.Content);
@@ -64,19 +68,21 @@ public class MainWindowHeaderRestoreTests
             Assert.Equal(strip.Bounds.Height, titleBar.Bounds.Height);
             var title = Assert.Single(titleBar.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "AzrngTools");
             var brand = Assert.Single(titleBar.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("shell-brand"));
-            var search = Assert.Single(titleBar.GetVisualDescendants().OfType<Button>(), button => button.Name == "TitleSearchButton");
+            Assert.DoesNotContain(titleBar.GetVisualDescendants().OfType<Button>(), button => button.Name == "TitleSearchButton");
+            var motto = Assert.Single(titleBar.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == "放下个人素质，享受缺德人生");
             var toggle = Assert.Single(titleBar.GetVisualDescendants().OfType<Ursa.Controls.ThemeToggleButton>());
             Point Center(Control control) =>
                 control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 
-            foreach (var control in new Control[] { brand, title, search, toggle })
+            foreach (var control in new Control[] { brand, title, motto, toggle })
             {
                 Assert.InRange(Center(control).Y, 21, 23);
             }
 
             Assert.True(Center(brand).X < Center(title).X);
-            Assert.InRange(Center(search).X, window.Width * 0.45, window.Width * 0.55);
-            Assert.True(Center(toggle).X > Center(search).X);
+            Assert.True(Center(motto).X - motto.Bounds.Width / 2 > window.Bounds.Width / 2);
+            Assert.True(Center(motto).X + motto.Bounds.Width / 2 < Center(toggle).X - toggle.Bounds.Width / 2);
 
             Assert.True(app.Resources.TryGetResource(
                 Ursa.Controls.UrsaWindow.KEY_URSAWINDOW_DRAWN_DECORATIONS, null, out var themeResource));

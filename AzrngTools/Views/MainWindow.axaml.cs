@@ -19,7 +19,8 @@ namespace AzrngTools.Views
             InitializeComponent();
             var viewModel = App.Current.Services.GetRequiredService<MainWindowViewModel>();
             DataContext = viewModel;
-            AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+            SidebarSearchBox.AddHandler(KeyDownEvent, OnSearchKeyDown, RoutingStrategies.Tunnel);
+            SearchResultsList.AddHandler(KeyDownEvent, OnSearchKeyDown, RoutingStrategies.Tunnel);
             Opened += OnWindowOpened;
             Closed += OnWindowClosed;
 
@@ -66,48 +67,18 @@ namespace AzrngTools.Views
 
         private IInputElement? _searchReturnFocus;
 
-        private void OnTitleSearchGettingFocus(object? sender, FocusChangingEventArgs e)
+        private void OnSidebarSearchGettingFocus(object? sender, FocusChangingEventArgs e)
         {
-            // 点击时由搜索流程直接接管焦点，取消搜索后才能回到点击前的控件。
-            if (e.NavigationMethod == NavigationMethod.Pointer)
+            // 从候选列表返回搜索框时，保留本次搜索前的编辑焦点。
+            if (!SearchResultsList.IsKeyboardFocusWithin)
             {
-                e.TryCancel();
+                _searchReturnFocus = e.OldFocusedElement;
             }
         }
 
-        private void OnSearchButtonClick(object? sender, RoutedEventArgs e) => FocusSidebarSearch();
-
-        private void FocusSidebarSearch()
+        private void OnSearchKeyDown(object? sender, KeyEventArgs e)
         {
             if (DataContext is not MainWindowViewModel vm)
-            {
-                return;
-            }
-
-            if (!SidebarSearchBox.IsFocused && !SearchResultsList.IsKeyboardFocusWithin)
-            {
-                _searchReturnFocus = FocusManager?.GetFocusedElement();
-            }
-
-            vm.IsSidebarCollapsed = false;
-            SidebarSearchBox.Focus();
-            SidebarSearchBox.SelectAll();
-        }
-
-        private void OnWindowKeyDown(object? sender, KeyEventArgs e)
-        {
-            if (DataContext is not MainWindowViewModel vm)
-            {
-                return;
-            }
-
-            if (e.Key == Key.K && e.KeyModifiers == KeyModifiers.Control)
-            {
-                FocusSidebarSearch();
-                e.Handled = true;
-                return;
-            }
-            if (!SidebarSearchBox.IsFocused && !SearchResultsList.IsKeyboardFocusWithin)
             {
                 return;
             }

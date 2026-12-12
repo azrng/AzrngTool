@@ -249,7 +249,7 @@ layout:
       status: "已定制（2026-12-12 优化正式标题栏）"
       strip: "Brush.Panel.Background 纯色底条，44 DIP，与 Ursa 窗口装饰对齐"
       brand: "左侧 24 DIP AZ 字标与单行名称"
-      search: "中部全局搜索，显示 Ctrl+K，点击后展开侧栏并聚焦搜索"
+      motto: "主题切换左侧显示「放下个人素质，享受缺德人生」，复用 badge-pill compact 和 badge-text，不接收点击"
       window_actions: "右侧主题切换、最小化、最大化和关闭按钮垂直居中"
     launcher:
       heading: "工具箱标题"

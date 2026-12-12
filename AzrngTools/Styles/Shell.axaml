@@ -48,14 +48,6 @@
         <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
     </Style>
 
-    <Style Selector="Border.shell-shortcut">
-        <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Panel.Stroke}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
-        <Setter Property="Padding" Value="{StaticResource Pad.Keyboard}" />
-    </Style>
-
     <Style Selector="Border.shell-title-theme">
         <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
         <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
@@ -72,10 +64,6 @@
     <Style Selector="TextBlock.shell-title-name">
         <Setter Property="FontSize" Value="{StaticResource Font.Size.TitleName}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
-    <Style Selector="TextBlock.shell-title-search-label">
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
     </Style>
 
     <Style Selector="TextBlock.shell-heading">
@@ -99,12 +87,6 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <Style Selector="TextBlock.shell-shortcut-text">
-        <Setter Property="FontFamily" Value="{StaticResource FontFamily.Code}" />
-        <Setter Property="FontSize" Value="{StaticResource Font.Size.Small}" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
-    </Style>
-
     <Style Selector="Button.shell-action">
         <Setter Property="Theme" Value="{StaticResource ShellButton}" />
         <Setter Property="Background" Value="{DynamicResource Brush.Panel.Background}" />
@@ -114,14 +96,6 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="Padding" Value="{StaticResource Pad.ToolRow}" />
         <Setter Property="MinHeight" Value="{StaticResource Size.Action}" />
-    </Style>
-
-    <Style Selector="Button.shell-title-search">
-        <Setter Property="Background" Value="{DynamicResource Brush.Panel.SubtleBackground}" />
-        <Setter Property="MinHeight" Value="{StaticResource Size.TitleControl.Height}" />
-        <Setter Property="Width" Value="{StaticResource Size.TitleSearch.Width}" />
-        <Setter Property="Padding" Value="{StaticResource Pad.TitleSearch}" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
 
     <Style Selector="Button.shell-action:pointerover">
