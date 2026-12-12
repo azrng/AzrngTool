@@ -82,4 +82,4 @@
 
 实现位置见 [主题资源](../../AzrngTools/Styles/DesignTokens.axaml)、[全局样式](../../AzrngTools/Styles/Global.axaml)、[JSON 编辑器](../../AzrngTools/Views/Format/JsonPageView.axaml)、[PDF 操作按钮](../../AzrngTools/Views/Pdf/PdfManagementPageView.axaml)、[首页布局](../../AzrngTools/Views/OverviewPageView.axaml)和[翻译服务](../../AzrngTools/Services/TranslationService.cs)。
 
-用户确认纯色版后，正式项目采用三列分类主页、单行标题栏与侧栏当前项标记。共用的实心主按钮改用主题强调色和对应前景，JSON 格式化、JWT 解码和文本压缩共用随主题切换的高亮规则。[设计系统](../../design-system.yaml) · [通过确认的应用壳原型](prototype/app/shell-proto/README.md)
+用户确认纯色版后，正式项目采用三列分类主页、单行标题栏与侧栏当前项标记。共用的实心主按钮改用主题强调色和对应前景，JSON 格式化、JWT 解码和文本压缩共用随主题切换的高亮规则。应用壳原型经验证确认后已废弃，界面基线即上述正式项目页面。[设计系统](../../design-system.yaml)
