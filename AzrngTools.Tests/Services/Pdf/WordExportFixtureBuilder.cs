@@ -106,6 +106,38 @@ internal static class WordExportFixtureBuilder
         document.Save(path);
     }
 
+    /// <summary>
+    /// 生成以单元格矩形路径绘制边框的无标题表格，用于覆盖常见 PDF 表格线编码形态。
+    /// </summary>
+    public static void CreateRectangleCellTablePdf(string path)
+    {
+        var document = new PdfSharp.Pdf.PdfDocument();
+        var page = document.AddPage();
+        using var graphics = XGraphics.FromPdfPage(page);
+
+        var left = 40d;
+        var top = 100d;
+        var columnWidths = new[] { 100d, 180d, 100d };
+        var rowHeight = 35d;
+        for (var row = 0; row < 3; row++)
+        {
+            var x = left;
+            for (var column = 0; column < columnWidths.Length; column++)
+            {
+                graphics.DrawRectangle(XPens.LightGray, x, top + row * rowHeight, columnWidths[column], rowHeight);
+                var text = row == 0
+                    ? new[] { "接口名称", "路由", "鉴权" }[column]
+                    : row == 1
+                        ? new[] { "搜索字典", "/api/CodeSystem", "是" }[column]
+                        : new[] { "搜索字典项", "/api/CodeSystem/items/{id}", "是" }[column];
+                graphics.DrawString(text, new XFont("DengXian", 10), XBrushes.Black, x + 6, top + row * rowHeight + 22);
+                x += columnWidths[column];
+            }
+        }
+
+        document.Save(path);
+    }
+
     private static void DrawTable(XGraphics graphics, double top)
     {
         var pen = XPens.Black;

@@ -224,6 +224,30 @@ public class PdfMarkdownExportServiceTests
     }
 
     [Fact]
+    public async Task MarkdownExport_RectangleCellBorders_ShouldPreserveTableColumns()
+    {
+        var tempDirectory = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(tempDirectory, "rectangles.pdf");
+            var output = Path.Combine(tempDirectory, "rectangles.md");
+            WordExportFixtureBuilder.CreateRectangleCellTablePdf(source);
+
+            var result = await _service.ExportMarkdownAsync(new(source, output, ExportImages: false));
+
+            Assert.True(result.IsSuccess, result.Message);
+            var lines = (await File.ReadAllLinesAsync(output)).Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
+            Assert.Contains("| 接口名称 | 路由 | 鉴权 |", lines);
+            Assert.Contains("| 搜索字典 | /api/CodeSystem | 是 |", lines);
+            Assert.Contains("| 搜索字典项 | /api/CodeSystem/items/{id} | 是 |", lines);
+        }
+        finally
+        {
+            Directory.Delete(tempDirectory, true);
+        }
+    }
+
+    [Fact]
     public async Task MarkdownExport_ImageOnlyPdf_ShouldFailWithoutOutputFile()
     {
         var tempDirectory = CreateTempDirectory();

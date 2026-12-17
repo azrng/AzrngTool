@@ -389,6 +389,14 @@ internal static class PdfPageLayoutAnalyzer
                 {
                     vertical.Add((rect.Left, rect.Bottom, rect.Top));
                 }
+                else if (rect.Width >= MinRuleLength && rect.Height >= MinRuleLength)
+                {
+                    // PDF 生成器常把每个单元格画成矩形路径，而非四条独立线段。
+                    horizontal.Add((rect.Bottom, rect.Left, rect.Right));
+                    horizontal.Add((rect.Top, rect.Left, rect.Right));
+                    vertical.Add((rect.Left, rect.Bottom, rect.Top));
+                    vertical.Add((rect.Right, rect.Bottom, rect.Top));
+                }
             }
         }
 
