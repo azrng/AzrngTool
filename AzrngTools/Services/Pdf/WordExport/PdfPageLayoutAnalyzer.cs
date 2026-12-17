@@ -277,6 +277,8 @@ internal static class PdfPageLayoutAnalyzer
 
     private sealed record RuledGrid(int Rows, int Columns, IReadOnlyList<double> RowBoundaries, IReadOnlyList<double> ColumnBoundaries, PdfRectangle Bounds, double Top);
 
+    private sealed record RuleSegment(bool IsHorizontal, double Position, double From, double To);
+
     /// <summary>
     /// 识别由正交直线围出的表格：至少围出两个格子才算表格（2×3 或 3×2），
     /// 避免下划线或单格边框误判；单元格文本按词中心点归位。
@@ -362,12 +364,11 @@ internal static class PdfPageLayoutAnalyzer
     /// <summary>把描边直线段聚类成正交网格；PDF y 轴向上，行边界按 y 降序（首行为最上方）。</summary>
     private static List<RuledGrid> FindRuledGrids(Page page)
     {
-        var horizontal = new List<(double Position, double From, double To)>();
-        var vertical = new List<(double Position, double From, double To)>();
+        var segments = new List<RuleSegment>();
 
         foreach (var path in page.Paths)
         {
-            if (!path.IsStroked)
+            if (!path.IsStroked && !path.IsFilled)
             {
                 continue;
             }
@@ -383,52 +384,91 @@ internal static class PdfPageLayoutAnalyzer
                 var rect = bounds.Value;
                 if (rect.Height <= LineThickness && rect.Width >= MinRuleLength)
                 {
-                    horizontal.Add((rect.Bottom, rect.Left, rect.Right));
+                    segments.Add(new RuleSegment(true, rect.Bottom, rect.Left, rect.Right));
                 }
                 else if (rect.Width <= LineThickness && rect.Height >= MinRuleLength)
                 {
-                    vertical.Add((rect.Left, rect.Bottom, rect.Top));
+                    segments.Add(new RuleSegment(false, rect.Left, rect.Bottom, rect.Top));
                 }
-                else if (rect.Width >= MinRuleLength && rect.Height >= MinRuleLength)
+                else if (path.IsStroked && rect.Width >= MinRuleLength && rect.Height >= MinRuleLength)
                 {
-                    // PDF 生成器常把每个单元格画成矩形路径，而非四条独立线段。
-                    horizontal.Add((rect.Bottom, rect.Left, rect.Right));
-                    horizontal.Add((rect.Top, rect.Left, rect.Right));
-                    vertical.Add((rect.Left, rect.Bottom, rect.Top));
-                    vertical.Add((rect.Right, rect.Bottom, rect.Top));
+                    // 仅把描边矩形扩展为网格；填充的大矩形通常是单元格底色。
+                    segments.Add(new RuleSegment(true, rect.Bottom, rect.Left, rect.Right));
+                    segments.Add(new RuleSegment(true, rect.Top, rect.Left, rect.Right));
+                    segments.Add(new RuleSegment(false, rect.Left, rect.Bottom, rect.Top));
+                    segments.Add(new RuleSegment(false, rect.Right, rect.Bottom, rect.Top));
                 }
             }
         }
 
-        if (horizontal.Count < 2 || vertical.Count < 2)
+        var grids = new List<RuledGrid>();
+        var remaining = new HashSet<int>(Enumerable.Range(0, segments.Count));
+        while (remaining.Count > 0)
         {
-            return [];
-        }
+            var component = new List<int>();
+            var queue = new Queue<int>();
+            queue.Enqueue(remaining.First());
+            remaining.Remove(queue.Peek());
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                component.Add(current);
+                foreach (var candidate in remaining.ToArray())
+                {
+                    if (!RulesConnect(segments[current], segments[candidate]))
+                    {
+                        continue;
+                    }
 
-        var horizontalRules = ClusterRules(horizontal);
-        var verticalRules = ClusterRules(vertical);
+                    remaining.Remove(candidate);
+                    queue.Enqueue(candidate);
+                }
+            }
 
-        // 至少围出两个格子（2×3 或 3×2）才算表格，避免单格边框误判
-        if ((horizontalRules.Count - 1) * (verticalRules.Count - 1) < 2)
-        {
-            return [];
-        }
+            var horizontal = component.Select(index => segments[index]).Where(segment => segment.IsHorizontal)
+                .Select(segment => (segment.Position, segment.From, segment.To)).ToList();
+            var vertical = component.Select(index => segments[index]).Where(segment => !segment.IsHorizontal)
+                .Select(segment => (segment.Position, segment.From, segment.To)).ToList();
+            if (horizontal.Count < 2 || vertical.Count < 2)
+            {
+                continue;
+            }
 
-        var left = Math.Min(horizontal.Min(line => line.From), vertical.Min(line => line.Position));
-        var right = Math.Max(horizontal.Max(line => line.To), vertical.Max(line => line.Position));
-        var bottom = Math.Min(vertical.Min(line => line.From), horizontal.Min(line => line.Position));
-        var top = Math.Max(vertical.Max(line => line.To), horizontal.Max(line => line.Position));
+            var horizontalRules = ClusterRules(horizontal);
+            var verticalRules = ClusterRules(vertical);
+            if ((horizontalRules.Count - 1) * (verticalRules.Count - 1) < 2)
+            {
+                continue;
+            }
 
-        return
-        [
-            new RuledGrid(
+            var left = Math.Min(horizontal.Min(line => line.From), vertical.Min(line => line.Position));
+            var right = Math.Max(horizontal.Max(line => line.To), vertical.Max(line => line.Position));
+            var bottom = Math.Min(vertical.Min(line => line.From), horizontal.Min(line => line.Position));
+            var top = Math.Max(vertical.Max(line => line.To), horizontal.Max(line => line.Position));
+            grids.Add(new RuledGrid(
                 horizontalRules.Count - 1,
                 verticalRules.Count - 1,
                 horizontalRules.Select(rule => rule.Position).OrderByDescending(position => position).ToList(),
                 verticalRules.Select(rule => rule.Position).OrderBy(position => position).ToList(),
                 new PdfRectangle(left, bottom, right, top),
-                page.Height - top)
-        ];
+                page.Height - top));
+        }
+
+        return grids;
+    }
+
+    private static bool RulesConnect(RuleSegment first, RuleSegment second)
+    {
+        if (first.IsHorizontal == second.IsHorizontal)
+        {
+            return Math.Abs(first.Position - second.Position) <= RuleClusterTolerance &&
+                   first.From <= second.To + RuleClusterTolerance && second.From <= first.To + RuleClusterTolerance;
+        }
+
+        var horizontal = first.IsHorizontal ? first : second;
+        var vertical = first.IsHorizontal ? second : first;
+        return vertical.Position >= horizontal.From - RuleClusterTolerance && vertical.Position <= horizontal.To + RuleClusterTolerance &&
+               horizontal.Position >= vertical.From - RuleClusterTolerance && horizontal.Position <= vertical.To + RuleClusterTolerance;
     }
 
     private static List<(double Position, double From, double To)> ClusterRules(List<(double Position, double From, double To)> rules)

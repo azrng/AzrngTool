@@ -11,6 +11,7 @@ public class PdfMarkdownExportServiceTests
 {
     private readonly AsposePdfProcessingService _service = new();
 
+
     [Fact]
     public async Task MarkdownExport_Collision_PreservesOriginalDocumentAndUsesPairedImageDirectory()
     {
@@ -224,13 +225,13 @@ public class PdfMarkdownExportServiceTests
     }
 
     [Fact]
-    public async Task MarkdownExport_RectangleCellBorders_ShouldPreserveTableColumns()
+    public async Task MarkdownExport_FilledThinCellBorders_ShouldPreserveTableColumns()
     {
         var tempDirectory = CreateTempDirectory();
         try
         {
-            var source = Path.Combine(tempDirectory, "rectangles.pdf");
-            var output = Path.Combine(tempDirectory, "rectangles.md");
+            var source = Path.Combine(tempDirectory, "filled-rules.pdf");
+            var output = Path.Combine(tempDirectory, "filled-rules.md");
             WordExportFixtureBuilder.CreateRectangleCellTablePdf(source);
 
             var result = await _service.ExportMarkdownAsync(new(source, output, ExportImages: false));
@@ -244,6 +245,30 @@ public class PdfMarkdownExportServiceTests
         finally
         {
             Directory.Delete(tempDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task MarkdownExport_UserPdf_ShouldRecoverInterfaceTable()
+    {
+        var source = @"D:\Downloads\主数据管理接口文档.pdf";
+        var outputDirectory = CreateTempDirectory();
+        try
+        {
+            var output = Path.Combine(outputDirectory, "user-sample.md");
+            var result = await _service.ExportMarkdownAsync(new(source, output, ExportImages: false));
+
+            Assert.True(result.IsSuccess, result.Message);
+            var markdown = await File.ReadAllTextAsync(output);
+            Assert.Contains("| 接口名称 | 谓词 | 路由 | 是否需要鉴权 |", markdown);
+            Assert.Contains("| 搜索字典 | GET | /api/CodeSystem | 是 |", markdown);
+            Assert.Contains("| 提交审核 | POST | /api/Approval/approval | 是 |", markdown);
+            Assert.Contains("| 搜索字典项 | GET | /api/CodeSystem/mdm-concept-list/{id} | 是 |", markdown);
+            Assert.Contains("| 保存字典项 | PUT | /api/CodeSystem/concept-operation/{id} | 是 |", markdown);
+        }
+        finally
+        {
+            Directory.Delete(outputDirectory, true);
         }
     }
 

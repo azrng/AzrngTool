@@ -124,7 +124,12 @@ internal static class WordExportFixtureBuilder
             var x = left;
             for (var column = 0; column < columnWidths.Length; column++)
             {
-                graphics.DrawRectangle(XPens.LightGray, x, top + row * rowHeight, columnWidths[column], rowHeight);
+                var cellTop = top + row * rowHeight;
+                const double ruleThickness = 0.75;
+                graphics.DrawRectangle(XBrushes.LightGray, x, cellTop, columnWidths[column], ruleThickness);
+                graphics.DrawRectangle(XBrushes.LightGray, x, cellTop + rowHeight - ruleThickness, columnWidths[column], ruleThickness);
+                graphics.DrawRectangle(XBrushes.LightGray, x, cellTop, ruleThickness, rowHeight);
+                graphics.DrawRectangle(XBrushes.LightGray, x + columnWidths[column] - ruleThickness, cellTop, ruleThickness, rowHeight);
                 var text = row == 0
                     ? new[] { "接口名称", "路由", "鉴权" }[column]
                     : row == 1
