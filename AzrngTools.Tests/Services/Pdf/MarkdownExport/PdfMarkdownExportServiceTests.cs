@@ -265,6 +265,13 @@ public class PdfMarkdownExportServiceTests
             Assert.Contains("| 提交审核 | POST | /api/Approval/approval | 是 |", markdown);
             Assert.Contains("| 搜索字典项 | GET | /api/CodeSystem/mdm-concept-list/{id} | 是 |", markdown);
             Assert.Contains("| 保存字典项 | PUT | /api/CodeSystem/concept-operation/{id} | 是 |", markdown);
+            Assert.Contains("```json", markdown);
+            Assert.Contains("\"total\": 1", markdown);
+            Assert.Contains("\"useContext\": [{", markdown);
+            var firstFence = markdown.IndexOf("```json", StringComparison.Ordinal);
+            var secondPageMarker = markdown.IndexOf("<!-- 第 2 页 -->", firstFence, StringComparison.Ordinal);
+            Assert.True(firstFence >= 0 && secondPageMarker > firstFence);
+            Assert.Contains("```\r\n\r\n<!-- 第 2 页 -->", markdown[firstFence..]);
         }
         finally
         {

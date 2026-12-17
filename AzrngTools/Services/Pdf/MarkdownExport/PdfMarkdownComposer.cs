@@ -57,16 +57,29 @@ internal static class PdfMarkdownComposer
         var bodyFontSize = DetectBodyFontSize(pages);
         var sb = new System.Text.StringBuilder();
         var headingCount = 0;
+        var jsonCodeDepth = 0;
+        var jsonCodeFenceOpen = false;
 
         for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
         {
             var page = pages[pageIndex];
             if (pageIndex > 0 || !page.HasExtractableText)
             {
+                if (jsonCodeFenceOpen)
+                {
+                    sb.AppendLine("```");
+                    jsonCodeFenceOpen = false;
+                }
+
                 sb.AppendLine();
                 var note = page.HasExtractableText ? string.Empty : "：无可提取文字";
                 sb.AppendLine($"<!-- 第 {pageIndex + 1} 页{note} -->");
                 sb.AppendLine();
+                if (jsonCodeDepth > 0 && page.HasExtractableText)
+                {
+                    sb.AppendLine("```json");
+                    jsonCodeFenceOpen = true;
+                }
             }
 
             string? pendingParagraph = null;
@@ -82,6 +95,30 @@ internal static class PdfMarkdownComposer
                 {
                     case PdfTextLineBlock line:
                     {
+                        var lineText = string.Join(" ", line.Words.Select(word => word.Text));
+                        if (jsonCodeDepth > 0 || StartsJsonObject(lineText))
+                        {
+                            if (jsonCodeDepth == 0)
+                            {
+                                FlushParagraph(sb, ref pendingParagraph);
+                                sb.AppendLine();
+                                sb.AppendLine("```json");
+                                jsonCodeFenceOpen = true;
+                            }
+
+                            sb.AppendLine(RenderCodeLine(line));
+                            jsonCodeDepth += CountJsonBraceDelta(lineText);
+                            if (jsonCodeDepth <= 0)
+                            {
+                                jsonCodeDepth = 0;
+                                sb.AppendLine("```");
+                                jsonCodeFenceOpen = false;
+                                sb.AppendLine();
+                            }
+
+                            break;
+                        }
+
                         var rendered = RenderTextLine(line, page, bodyFontSize, bookmarkAnchors);
                         if (rendered is null)
                         {
@@ -149,6 +186,63 @@ internal static class PdfMarkdownComposer
         }
 
         return new PdfMarkdownComposeResult(sb.ToString(), headingCount);
+    }
+
+    private static bool StartsJsonObject(string text)
+    {
+        var trimmed = text.TrimStart();
+        return trimmed.StartsWith('{') && (trimmed.Length == 1 || trimmed[1] is '"' or '}' or '/');
+    }
+
+    private static string RenderCodeLine(PdfTextLineBlock line)
+    {
+        var text = string.Join(" ", line.Words.Select(word => word.Text));
+        var firstLeft = line.Words.Min(word => word.BoundingBox.Left);
+        var fontSize = line.Words.Where(word => word.FontSize > 0).Select(word => word.FontSize).DefaultIfEmpty(10).Average();
+        var indent = Math.Max(0, (int)Math.Round((firstLeft - 75) / Math.Max(fontSize * 0.5, 1)));
+        return new string(' ', Math.Min(indent, 24)) + text;
+    }
+
+    private static int CountJsonBraceDelta(string text)
+    {
+        var depth = 0;
+        var inString = false;
+        var escaped = false;
+        foreach (var character in text)
+        {
+            if (inString)
+            {
+                if (escaped)
+                {
+                    escaped = false;
+                }
+                else if (character == '\\')
+                {
+                    escaped = true;
+                }
+                else if (character == '"')
+                {
+                    inString = false;
+                }
+
+                continue;
+            }
+
+            if (character == '"')
+            {
+                inString = true;
+            }
+            else if (character == '{')
+            {
+                depth++;
+            }
+            else if (character == '}')
+            {
+                depth--;
+            }
+        }
+
+        return depth;
     }
 
     /// <summary>行高：行内词包围盒最大高（行 Top 为底边距页顶距离，顶边 = Top − 行高）。</summary>

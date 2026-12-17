@@ -196,6 +196,27 @@ public class PdfMarkdownComposerTests
     }
 
     [Fact]
+    public void Compose_ShouldCloseAndReopenJsonFenceAroundPageMarker()
+    {
+        var firstPage = PageInput(blocks:
+        [
+            new PdfTextLineBlock([W("{")], 100),
+            new PdfTextLineBlock([W("\"total\": 1,")], 110),
+        ]);
+        var secondPage = PageInput(blocks:
+        [
+            new PdfTextLineBlock([W("\"entry\": []")], 100),
+            new PdfTextLineBlock([W("}")], 110),
+        ]);
+
+        var result = PdfMarkdownComposer.Compose([firstPage, secondPage]);
+
+        Assert.Contains("```json", result.Markdown);
+        Assert.Contains("```\r\n\r\n<!-- 第 2 页 -->\r\n\r\n```json", result.Markdown);
+        Assert.Contains("}\r\n```\r\n", result.Markdown);
+    }
+
+    [Fact]
     public void Compose_ShouldRenderHeadingCountPageSeparatorsParagraphMergeAndImageRef()
     {
         var imageBlock = new PdfImageBlock([1, 2, 3], PdfImageFormat.Png, 100, 80, 500);
