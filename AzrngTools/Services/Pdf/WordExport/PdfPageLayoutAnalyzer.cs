@@ -1,4 +1,5 @@
 using AzrngTools.Utils;
+using SkiaSharp;
 // 模块命名空间 AzrngTools.Models.Word/Services.Word 会遮蔽 PdfPig 的 Content.Word 类型，别名显式还原
 using PdfWord = UglyToad.PdfPig.Content.Word;
 using UglyToad.PdfPig.Content;
@@ -15,7 +16,7 @@ namespace AzrngTools.Services.Pdf;
 internal sealed record PdfLayoutWord(string Text, bool IsBold, bool IsItalic, double FontSize, PdfRectangle BoundingBox, Letter? FirstLetter = null);
 
 /// <summary>
-/// 版面导出的图片编码格式：JPEG 原始流直通，其余可解码滤镜统一转 PNG。
+/// 版面导出的图片编码格式：正常方向 JPEG 原始流直通，需方向变换及其余可解码图片统一转 PNG。
 /// </summary>
 internal enum PdfImageFormat
 {
@@ -496,8 +497,8 @@ internal static class PdfPageLayoutAnalyzer
     #region 图片提取
 
     /// <summary>
-    /// 提取页面位图图片：JPEG（DCTDecode 直通流，FFD8 头）原样保留；
-    /// 其余滤镜经 TryGetPng 解码转 PNG（不支持 JPEG 与 JPX/CCITT 等不可解码滤镜，跳过并写日志）。
+    /// 提取页面位图图片并还原页面上的朝向；正常 JPEG 保留原始字节，需要变换时转为 PNG 避免再次有损压缩。
+    /// 其余滤镜经 TryGetPng 解码；不可解码的图片跳过并写日志。
     /// </summary>
     private static IEnumerable<PdfImageBlock> ExtractImages(Page page)
     {
@@ -505,22 +506,68 @@ internal static class PdfPageLayoutAnalyzer
         {
             var raw = image.RawMemory;
             var bounds = image.BoundingBox;
-            var top = page.Height - bounds.Top;
             if (raw.Length >= 2 && raw.Span[0] == 0xFF && raw.Span[1] == 0xD8)
             {
-                yield return new PdfImageBlock(raw.ToArray(), PdfImageFormat.Jpeg, bounds.Width, bounds.Height, top);
+                yield return OrientImage(raw.ToArray(), PdfImageFormat.Jpeg, bounds, page.Height);
                 continue;
             }
 
             if (image.TryGetPng(out var pngBytes))
             {
-                yield return new PdfImageBlock(pngBytes, PdfImageFormat.Png, bounds.Width, bounds.Height, top);
+                yield return OrientImage(pngBytes, PdfImageFormat.Png, bounds, page.Height);
             }
             else
             {
                 AppLog.LogError($"PDF 图片不可解码（滤镜或色彩空间不受支持），已跳过，页码 {page.Number}，尺寸 {bounds.Width:F0}x{bounds.Height:F0}pt");
             }
         }
+    }
+
+    /// <summary>
+    /// 四角是原图经 PDF 绘制矩阵变换后的位置，不能用已取绝对值的 Width/Height 推断方向。
+    /// 将它们映射至左上角为原点的像素空间，同时覆盖镜像、旋转和斜切。
+    /// </summary>
+    private static PdfImageBlock OrientImage(byte[] bytes, PdfImageFormat format, PdfRectangle bounds, double pageHeight)
+    {
+        var topLeft = bounds.TopLeft;
+        var topRight = bounds.TopRight;
+        var bottomLeft = bounds.BottomLeft;
+        var bottomRight = bounds.BottomRight;
+        var left = Math.Min(Math.Min(topLeft.X, topRight.X), Math.Min(bottomLeft.X, bottomRight.X));
+        var right = Math.Max(Math.Max(topLeft.X, topRight.X), Math.Max(bottomLeft.X, bottomRight.X));
+        var bottom = Math.Min(Math.Min(topLeft.Y, topRight.Y), Math.Min(bottomLeft.Y, bottomRight.Y));
+        var top = Math.Max(Math.Max(topLeft.Y, topRight.Y), Math.Max(bottomLeft.Y, bottomRight.Y));
+        var width = right - left;
+        var height = top - bottom;
+        const double tolerance = 0.000001;
+        if (Math.Abs(topRight.Y - topLeft.Y) < tolerance && Math.Abs(bottomLeft.X - topLeft.X) < tolerance &&
+            topRight.X > topLeft.X && topLeft.Y > bottomLeft.Y)
+        {
+            return new PdfImageBlock(bytes, format, width, height, pageHeight - top);
+        }
+
+        using var bitmap = SKBitmap.Decode(bytes) ?? throw new InvalidDataException("PDF 图片方向变换失败：无法解码图片");
+        var density = Math.Max(bitmap.Width / bounds.Width, bitmap.Height / bounds.Height);
+        using var oriented = new SKBitmap((int)Math.Ceiling(width * density), (int)Math.Ceiling(height * density));
+        using (var canvas = new SKCanvas(oriented))
+        {
+            canvas.Clear(SKColors.Transparent);
+            canvas.SetMatrix(new SKMatrix
+            {
+                ScaleX = (float)((topRight.X - topLeft.X) * density / bitmap.Width),
+                SkewX = (float)((bottomLeft.X - topLeft.X) * density / bitmap.Height),
+                TransX = (float)((topLeft.X - left) * density),
+                SkewY = (float)((topLeft.Y - topRight.Y) * density / bitmap.Width),
+                ScaleY = (float)((topLeft.Y - bottomLeft.Y) * density / bitmap.Height),
+                TransY = (float)((top - topLeft.Y) * density),
+                Persp2 = 1
+            });
+            canvas.DrawBitmap(bitmap, 0, 0);
+        }
+
+        using var encodedImage = SKImage.FromBitmap(oriented);
+        using var encoded = encodedImage.Encode(SKEncodedImageFormat.Png, 100);
+        return new PdfImageBlock(encoded.ToArray(), PdfImageFormat.Png, width, height, pageHeight - top);
     }
 
     #endregion

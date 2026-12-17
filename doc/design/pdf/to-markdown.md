@@ -34,7 +34,7 @@ related:
 | `PdfManagementPageViewModel` | 页面编排增量：MD 输出路径与图片模式状态、选择输出 / 导出 Markdown 命令、输入记忆存档扩展（复用既有文件载入与忙态链路） |
 | `AsposePdfProcessingService` | 新增 `ExportMarkdownAsync`：复用既有 PDF 打开与逐页循环骨架，图片型判定，逐页取版面块交映射器组装，落盘与错误包装 |
 | `PdfMarkdownComposer`（新增，`Services/Pdf/MarkdownExport/`） | 纯映射层：版面块 → GFM 文本（标题三级判定、加粗/斜体 run 分组、链接映射、GFM 表格、段落合并、图片引用）；不直接依赖 UI 与文件系统 |
-| `PdfPageLayoutAnalyzer`（既有，微扩） | `PdfLayoutWord` 增加 `IsItalic`；`PdfImageBlock` 增加图片格式字段并扩展 `ExtractImages` 支持非 JPEG 图片经 `IPdfImage.TryGetPng` 解码为 PNG（0.1.16 公开 API） |
+| `PdfPageLayoutAnalyzer`（既有，微扩） | `PdfLayoutWord` 增加 `IsItalic`；`PdfImageBlock` 增加图片格式字段并扩展 `ExtractImages` 支持非 JPEG 图片经 `IPdfImage.TryGetPng` 解码为 PNG（0.1.16 公开 API），依据 `BoundingBox` 四角恢复 PDF 内容流中的镜像/旋转变换 |
 
 ### 数据流向
 
@@ -66,8 +66,9 @@ AsposePdfProcessingService.ExportMarkdownAsync(request)
 5. **加粗/斜体与链接**：行内相邻词按（加粗、斜体、链接目标）分组为 run，输出 `**粗**` / `*斜*` / `[文本](地址)`；链接经 `Page.GetHyperlinks()` 词中心点命中 `Bounds` 矩形映射，URI 含空格/括号时用尖括号包裹。导出 Word 链路本次不动斜体（范围外不顺手改），仅 MD 消费 `IsItalic`。
 6. **有线表格**导出为 GFM，使用首行表头、分隔行、竖线转义，单元格内多行以空格合并。表格线可由描边直线或填充细矩形组成；填充的大矩形视作单元格底色，不作为网格线。网格按相连正交线段分组，避免同页多个表格被拼成一个网格。写入表格、导出的图片或标题之前结清上一段。仅下一行位于当前行下方且距离 ≤ 行高 × 0.9 时合并，避免分栏阅读顺序回到上方时串段。中文相邻字符间不加空格。
 7. **JSON 示例代码块**：检测顶层 JSON 对象起始 `{`，按字符串感知的大括号深度持续收集文本行，输出 fenced `json` 代码块；文档分页时先闭合围栏再输出页码注释，后续页如对象仍未闭合则重新打开。
-8. **导出结果**通过 `PdfResultModel` 返回输出路径、标题数、图片数及无文字页码。现有状态区至多展示 10 个页码，完整页码可在 Markdown 注释中查看。
-9. **输入记忆**：`pageId=pdf-management` 存档新增 `MarkdownOutputPath`、`ExportMdImages` 两键（对齐既有四键口径）；`CurrentFile` 不入存档；新命令 CanExecute 接 `CanOperate` 真条件（沿用 T041 修复后的刷新链路）。落地时核对 `doc/design/settings/page-input-archive.md` 接入清单是否需同步。
+8. **图片方向**：PDF `Image` 的原始像素与页面 `cm` 矩阵方向是两个层级。`PdfPig.BoundingBox` 四角按变换后实际坐标保留方向；提取时将它们映射到像素空间并复原镜像、旋转和斜切。正向 JPEG 直通原字节；需要变换的图像解码后输出无损 PNG。
+9. **导出结果**通过 `PdfResultModel` 返回输出路径、标题数、图片数及无文字页码。现有状态区至多展示 10 个页码，完整页码可在 Markdown 注释中查看。
+10. **输入记忆**：`pageId=pdf-management` 存档新增 `MarkdownOutputPath`、`ExportMdImages` 两键（对齐既有四键口径）；`CurrentFile` 不入存档；新命令 CanExecute 接 `CanOperate` 真条件（沿用 T041 修复后的刷新链路）。落地时核对 `doc/design/settings/page-input-archive.md` 接入清单是否需同步。
 
 ### 状态变化
 
@@ -116,7 +117,7 @@ loading：复用左列处理状态进度条；error：处理状态区与消息�
 ## 验证方式
 
 - 单元测试（`AzrngTools.Tests/Services/Pdf/MarkdownExport/`）：
-  - `PdfMarkdownComposer` 纯函数用例：字号兜底约束（命中/行号误报压制）、表格转义与多行合并、段落合并（中文无空格）、链接矩形命中映射、书签坐标匹配及跨页 JSON 围栏；Markdown 服务端到端覆盖独立矩形路径、填充细矩形边框、真实接口表格与 JSON 示例代码块；
+  - `PdfMarkdownComposer` 纯函数用例：字号兜底约束（命中/行号误报压制）、表格转义与多行合并、段落合并（中文无空格）、链接矩形命中映射、书签坐标匹配及跨页 JSON 围栏；Markdown 服务端到端覆盖独立矩形路径、填充细矩形边框、真实接口表格、JSON 示例代码块及 PDF 图片方向还原；
   - fixture 用例（复用 `WordExportFixtureBuilder` 造 PDF）：标题（字号路径）/ 加粗 / 表格 / JPEG+PNG 图片 → `ExportMarkdownAsync` → 断言 md 结构与 assets 目录文件；全图片页 fixture → 断言图片型失败消息且无输出文件。
 - 影响链回归：导出 Word 既有用例全绿（`PdfImageBlock.Format` 扩展后 PNG 图片开始被 Word 导出，相关断言核对）。
 - 构建：解决方案 0 错 0 警告；全量测试通过（基线既有失败按对照口径处理）。

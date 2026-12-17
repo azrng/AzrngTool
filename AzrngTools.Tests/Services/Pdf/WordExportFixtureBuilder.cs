@@ -159,6 +159,24 @@ internal static class WordExportFixtureBuilder
         graphics.DrawString("单元格B2", font, XBrushes.Black, 180, top + 65);
     }
 
+    public static void CreateOrientationPng(string path)
+    {
+        using var bitmap = new SKBitmap(40, 80);
+        for (var y = 0; y < bitmap.Height; y++)
+        {
+            var color = y < bitmap.Height / 2 ? SKColors.Red : SKColors.Blue;
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                bitmap.SetPixel(x, y, color);
+            }
+        }
+
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var stream = File.Create(path);
+        data.SaveTo(stream);
+    }
+
     public static void CreateJpeg(string path)
     {
         using var bitmap = new SKBitmap(64, 64);
@@ -192,6 +210,27 @@ internal static class WordExportFixtureBuilder
         using var graphics = XGraphics.FromPdfPage(page);
         using var image = XImage.FromFile(imagePath);
         graphics.DrawImage(image, 40, 40, 300, 300);
+        document.Save(path);
+    }
+
+    /// <summary>
+    /// 生成使用负垂直缩放矩阵绘制图片的 PDF，模拟图片在 PDF 中翻转的情况。
+    /// </summary>
+    public static void CreateVerticallyFlippedImagePdf(string path, string imagePath, bool flipVertical = true)
+    {
+        using var document = new PdfSharp.Pdf.PdfDocument();
+        var page = document.AddPage();
+        using var graphics = XGraphics.FromPdfPage(page);
+        using var image = XImage.FromFile(imagePath);
+        graphics.DrawString("图片方向测试", new XFont("DengXian", 12), XBrushes.Black, 40, 30);
+        var state = graphics.Save();
+        if (flipVertical)
+        {
+            graphics.TranslateTransform(0, 400);
+            graphics.ScaleTransform(1, -1);
+        }
+        graphics.DrawImage(image, 40, 40, 300, 180);
+        graphics.Restore(state);
         document.Save(path);
     }
 

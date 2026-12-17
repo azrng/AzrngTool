@@ -1,6 +1,7 @@
 using AzrngTools.Models.Pdf;
 using AzrngTools.Services.Pdf;
 using NPOI.XWPF.UserModel;
+using SkiaSharp;
 
 namespace AzrngTools.Tests.Services.Pdf.MarkdownExport;
 
@@ -10,7 +11,6 @@ namespace AzrngTools.Tests.Services.Pdf.MarkdownExport;
 public class PdfMarkdownExportServiceTests
 {
     private readonly AsposePdfProcessingService _service = new();
-
 
     [Fact]
     public async Task MarkdownExport_Collision_PreservesOriginalDocumentAndUsesPairedImageDirectory()
@@ -67,6 +67,37 @@ public class PdfMarkdownExportServiceTests
             Assert.Contains("| --- | --- |", markdown);
             Assert.Contains("![图1](styled.assets/img-1.jpg)", markdown);
             Assert.True(File.Exists(Path.Combine(tempDirectory, "styled.assets", "img-1.jpg")));
+        }
+        finally
+        {
+            Directory.Delete(tempDirectory, true);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MarkdownExport_PdfImage_ShouldPreservePageOrientation(bool flipVertical)
+    {
+        var tempDirectory = CreateTempDirectory();
+        try
+        {
+            var sourcePdf = Path.Combine(tempDirectory, "flipped.pdf");
+            var sourcePng = Path.Combine(tempDirectory, "orientation.png");
+            WordExportFixtureBuilder.CreateOrientationPng(sourcePng);
+            WordExportFixtureBuilder.CreateVerticallyFlippedImagePdf(sourcePdf, sourcePng, flipVertical);
+            var outputMd = Path.Combine(tempDirectory, "flipped.md");
+
+            var result = await _service.ExportMarkdownAsync(new PdfMarkdownExportRequest(sourcePdf, outputMd, ExportImages: true));
+
+            Assert.True(result.IsSuccess, result.Message);
+            var imagePath = Path.Combine(tempDirectory, "flipped.assets", "img-1.png");
+            Assert.True(File.Exists(imagePath), imagePath);
+            using var exportedImage = SKBitmap.Decode(imagePath);
+            var topPixel = exportedImage.GetPixel(exportedImage.Width / 2, 5);
+            var bottomPixel = exportedImage.GetPixel(exportedImage.Width / 2, exportedImage.Height - 5);
+            Assert.Equal(flipVertical ? SKColors.Blue : SKColors.Red, topPixel);
+            Assert.Equal(flipVertical ? SKColors.Red : SKColors.Blue, bottomPixel);
         }
         finally
         {
@@ -276,6 +307,32 @@ public class PdfMarkdownExportServiceTests
         finally
         {
             Directory.Delete(outputDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task MarkdownExport_UserOAuth2Pdf_ShouldExportUprightDiagrams()
+    {
+        var source = @"D:\Downloads\统一身份认证OAuth2应用对接文档.pdf";
+        var tempDirectory = CreateTempDirectory();
+        try
+        {
+            var output = Path.Combine(tempDirectory, "oauth2.md");
+            var result = await _service.ExportMarkdownAsync(new(source, output, ExportImages: true));
+
+            Assert.True(result.IsSuccess, result.Message);
+            var assets = Path.Combine(tempDirectory, "oauth2.assets");
+            var images = Directory.GetFiles(assets, "*.png");
+            Assert.Equal(3, images.Length);
+            foreach (var imagePath in images)
+            {
+                using var image = SKBitmap.Decode(imagePath);
+                Assert.True(image.Width > image.Height, $"流程图方向应为横向，实际 {image.Width}x{image.Height}");
+            }
+        }
+        finally
+        {
+            Directory.Delete(tempDirectory, true);
         }
     }
 
