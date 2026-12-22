@@ -1,7 +1,7 @@
 ---
 rule_id: agents-root
-version: 3.38.1
-last_updated: 2026-12-11
+version: 3.38.12
+last_updated: 2026-12-17
 dependencies: []
 ---
 
