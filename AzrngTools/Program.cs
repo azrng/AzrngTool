@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Avalonia.Threading;
+#if DEBUG
+using Keincheck.Avalonia;
+#endif
 using AzrngTools.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -79,7 +82,16 @@ internal sealed class Program
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
-            .LogToTrace();
+            .LogToTrace()
+#if DEBUG
+            .UseMcpClient(options =>
+            {
+                options.AppId = "AzrngTools";
+                options.Log = message => Trace.WriteLine($"[keincheck] {message}");
+            });
+#else
+            ;
+#endif
 
     internal static void RegisterUiThreadExceptionHandler()
     {

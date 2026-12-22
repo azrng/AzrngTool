@@ -30,6 +30,12 @@ dotnet build AzrngTools.slnx -v minimal
 dotnet run --project AzrngTools\AzrngTools.csproj
 ```
 
+### Keincheck 界面审查
+
+Debug 构建包含 `Keincheck.Avalonia 0.14.0`，启动后以 `AzrngTools` 连接本机 [Keincheck Hub](https://github.com/DVSProductions/Keincheck/releases)。Release 不引用该包，也不启用界面驱动入口。
+
+切换 Debug / Release 时按目标配置重新还原，不并行构建两种配置：两者共用 `obj/project.assets.json`。
+
 本地发布（输出单文件 `AzrngTools.exe`）：
 - `Publish.bat`：自包含发布到 `dist`，目标机器无需安装 .NET
 - `Publish-Trimmed.bat`：自包含 + IL 裁剪发布到 `dist-trim`，体积最小（exe 约 140MB 降至约 76MB），目标机器无需安装 .NET
