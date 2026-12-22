@@ -80,6 +80,16 @@ public partial class Base64ToImagePageViewModel : ViewModelBase
     private byte[] _imageBytes;
 
     /// <summary>
+    /// 图片大小说明；未加载图片时为空。
+    /// </summary>
+    public string ImageSizeText => ImageBytes is null ? string.Empty : $"大小 {ImageBytes.Length} 字节";
+
+    partial void OnImageBytesChanged(byte[] value)
+    {
+        OnPropertyChanged(nameof(ImageSizeText));
+    }
+
+    /// <summary>
     /// 预览图片
     /// </summary>
     [ObservableProperty]

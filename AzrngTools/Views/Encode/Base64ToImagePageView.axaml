@@ -82,7 +82,7 @@
                         Classes="badge-pill compact"
                         IsVisible="{Binding HasImage}"
                         VerticalAlignment="Center">
-                        <TextBlock Classes="badge-text" Text="{Binding ImageBytes.Length, StringFormat='大小 {0} 字节'}" />
+                        <TextBlock Classes="badge-text" Text="{Binding ImageSizeText}" />
                     </Border>
                 </Grid>
 
